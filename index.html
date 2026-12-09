@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ateliê 3D da Eloá • Peças em Impressão 3D</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter + Fredoka (para títulos acolhedores) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Biblioteca QRCodeJS para desenhar o QR Code Pix -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              700: '#5b21b6',
+            },
+            coral: {
+              500: '#f43f5e',
+              600: '#e11d48',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Esconde barra de rolagem horizontal mantendo funcionalidade */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Garante centralização e nitidez da imagem do QR Code */
+    #qrcode-container img,
+    #qrcode-container canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+  <!-- =====================================================================
+       CABEÇALHO / BANNER PRINCIPAL
+  ===================================================================== -->
+  <header class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-lg rounded-b-3xl">
+    <div class="max-w-5xl mx-auto px-4 pt-7 pb-8">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <!-- Ícone 3D estilizado -->
+          <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="header-nome-loja" class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+              Ateliê 3D da Eloá
+            </h1>
+            <p class="text-indigo-100 text-xs sm:text-sm font-medium">
+              Peças em impressão 3D sob encomenda • Entrega pessoal no condomínio
+            </p>
+          </div>
+        </div>
+
+        <!-- Botão discreto da sacola no topo -->
+        <button
+          onclick="abrirModalCarrinho()"
+          aria-label="Abrir sacola"
+          class="relative bg-white/20 hover:bg-white/30 active:scale-95 transition p-3 rounded-2xl backdrop-blur-sm shrink-0"
+        >
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span id="badge-topo" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">
+            0
+          </span>
+        </button>
+      </div>
+
+      <!-- Aviso amigável de produção e entrega -->
+      <div class="mt-5 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white/95 flex items-center gap-2.5">
+        <span class="text-lg leading-none">✨</span>
+        <p id="header-prazo-producao" class="leading-snug font-medium">
+          Peças feitas sob encomenda • Produção em 1 a 2 dias úteis • Entrega em mãos no condomínio
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       BARRA DE FILTROS POR CATEGORIA
+  ===================================================================== -->
+  <nav class="sticky top-0 z-20 bg-slate-50/90 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div id="barra-categorias" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <!-- Botões de categoria gerados via JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       CATÁLOGO DE PRODUTOS
+  ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+    <!-- Aviso discreto caso caia no catálogo de reserva -->
+    <div id="aviso-catalogo-backup" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+      <span>ℹ️ Exibindo catálogo salvo (preencha a planilha publicada para sincronizar).</span>
+      <button onclick="carregarCatalogo()" class="font-bold underline hover:text-amber-950 shrink-0">Atualizar</button>
+    </div>
+
+    <div id="grid-produtos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Skeleton de carregamento inicial -->
+      <div class="bg-white rounded-3xl border border-slate-200/70 overflow-hidden animate-pulse">
+        <div class="h-52 bg-slate-200"></div>
+        <div class="p-4 space-y-3">
+          <div class="h-5 bg-slate-200 rounded w-3/4"></div>
+          <div class="h-3 bg-slate-200 rounded w-full"></div>
+          <div class="h-3 bg-slate-200 rounded w-5/6"></div>
+          <div class="h-10 bg-slate-200 rounded-2xl mt-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rodapé simples -->
+    <footer class="mt-12 mb-6 text-center text-xs text-slate-400">
+      <p>Feito com 💜 para o <span id="footer-nome-loja" class="font-semibold text-slate-500">Ateliê 3D da Eloá</span></p>
+      <p class="mt-1">Pagamento via Pix direto • Sem taxas extras</p>
+    </footer>
+  </main>
+
+  <!-- =====================================================================
+       BARRA FLUTUANTE DA SACOLA (RODAPÉ)
+  ===================================================================== -->
+  <div id="barra-flutuante-sacola" class="hidden fixed bottom-4 inset-x-4 z-30 max-w-xl mx-auto">
+    <button
+      onclick="abrirModalCarrinho()"
+      class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition text-white rounded-2xl shadow-xl shadow-indigo-600/30 px-5 py-3.5 flex items-center justify-between gap-4"
+    >
+      <div class="flex items-center gap-3">
+        <span id="flutuante-qtd" class="bg-white/20 text-white font-bold text-sm px-2.5 py-1 rounded-xl">
+          0 itens
+        </span>
+        <span class="font-semibold text-sm sm:text-base">Ver minha sacola</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="flutuante-total" class="font-bold text-base sm:text-lg">R$ 0,00</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       TOAST DE FEEDBACK (ADICIONADO / COPIADO)
+  ===================================================================== -->
+  <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-3 transition-all duration-300">
+    <div id="toast-inner" class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
+      <span id="toast-icone">✅</span>
+      <span id="toast-texto">Adicionado à sacola!</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DA SACOLA / CARRINHO
+  ===================================================================== -->
+  <div id="modal-carrinho" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Topo do Modal -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-slate-800">Sua Sacola 🛍️</h2>
+          <p class="text-xs text-slate-500">Confira as peças e informe onde entregar</p>
+        </div>
+        <button onclick="fecharModalCarrinho()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Conteúdo rolável -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Lista de itens -->
+        <div id="lista-itens-carrinho" class="space-y-3">
+          <!-- Itens renderizados via JS -->
+        </div>
+
+        <!-- Formulário de entrega -->
+        <div id="form-entrega-container" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
+            <span>🏠</span> Dados para entrega no condomínio
+          </h3>
+
+          <div>
+            <label for="input-nome-vizinho" class="block text-xs font-medium text-slate-600 mb-1">
+              Seu nome <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="input-nome-vizinho"
+              type="text"
+              placeholder="Ex: Maria Silva"
+              class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="input-endereco-vizinho" class="block text-xs font-medium text-slate-600 mb-1">
+              Casa / Lote ou Bloco / Apto <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="input-endereco-vizinho"
+              type="text"
+              placeholder="Ex: Casa 42 ou Bloco B, Apto 301"
+              class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="input-obs-vizinho" class="block text-xs font-medium text-slate-600 mb-1">
+              Observação (opcional)
+            </label>
+            <textarea
+              id="input-obs-vizinho"
+              rows="2"
+              placeholder="Ex: Melhor horário para entregar, combinar cor..."
+              class="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Mensagem de erro de validação -->
+          <p id="erro-formulario" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            Por favor, preencha seu nome e sua Casa/Apto para continuar.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div id="rodape-modal-carrinho" class="px-5 py-4 border-t border-slate-100 bg-white space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-500">Total do pedido</span>
+          <span id="carrinho-total" class="font-display text-2xl font-bold text-indigo-700">R$ 0,00</span>
+        </div>
+        <button
+          onclick="finalizarEGerarPix()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
+        >
+          <span>Finalizar e Gerar Pix</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE PAGAMENTO PIX + ENVIO WHATSAPP
+  ===================================================================== -->
+  <div id="modal-pix" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Topo -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold">Pagamento via Pix 💚</h2>
+          <p class="text-xs text-emerald-100">Escaneie o QR Code ou copie o código abaixo</p>
+        </div>
+        <button onclick="fecharModalPix()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Conteúdo -->
+      <div class="p-5 overflow-y-auto space-y-4 text-center">
+        <!-- Valor -->
+        <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl py-3 px-4">
+          <p class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Valor exato da encomenda</p>
+          <p id="pix-valor-display" class="font-display text-3xl font-bold text-emerald-800 mt-0.5">R$ 0,00</p>
+          <p id="pix-txid-display" class="text-[11px] text-emerald-600 mt-1 font-mono"></p>
+        </div>
+
+        <!-- QR Code -->
+        <div class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-4 inline-block mx-auto">
+          <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center mx-auto"></div>
+        </div>
+
+        <!-- Pix Copia e Cola -->
+        <div class="text-left">
+          <label for="pix-copia-cola" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            Pix Copia e Cola:
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="pix-copia-cola"
+              type="text"
+              readonly
+              class="flex-1 text-xs font-mono bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none"
+            />
+            <button
+              onclick="copiarCodigoPix()"
+              class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0"
+            >
+              Copiar Código Pix
+            </button>
+          </div>
+        </div>
+
+        <!-- Passo 2: WhatsApp -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-800 text-left">
+          <strong>Importante:</strong> Depois de pagar o Pix, clique no botão abaixo para enviar o seu pedido e o comprovante no WhatsApp para entrarmos na fila de impressão!
+        </div>
+
+        <a
+          id="btn-enviar-whatsapp"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] transition text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-green-600/25 flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 2C6.51 2 2.02 6.49 2.02 12.01c0 1.76.46 3.48 1.33 4.99L2 22l5.14-1.35c1.46.8 3.1 1.22 4.89 1.22h.01c5.52 0 10.01-4.49 10.01-10.01S17.55 2 12.03 2zm5.82 14.23c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
+          </svg>
+          <span>Enviar Pedido no WhatsApp</span>
+        </a>
+
+        <button
+          onclick="fazerNovoPedido()"
+          class="w-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition text-sm font-semibold py-2.5 rounded-xl"
+        >
+          Fazer Novo Pedido / Voltar ao Catálogo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT PRINCIPAL (PLANILHA GOOGLE + CATÁLOGO + SACOLA + PIX BR CODE)
+  ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. CONFIGURAÇÕES DA LOJA — EDITE AQUI OS DADOS DA ELOÁ!
+    ===================================================================== */
+    const CONFIG = {
+      // Nome exibido no topo e no rodapé da loja
+      nomeLoja: "Ateliê 3D da Eloá",
+
+      // Link CSV da Planilha do Google (Arquivo > Compartilhar > Publicar na Web > CSV)
+      planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_6pscqxKkzYHL_b5ZXSYKmHIWMqpfpFhrxUg__28X_ECVmdjjdQdmHtWVOXMy3RciKUbyfWhscTGs/pub?gid=0&single=true&output=csv",
+
+      // Número do WhatsApp para receber os pedidos:
+      // Formato: Código do País (55) + DDD (11) + Número (sem espaços, traços ou parênteses)
+      whatsapp: "5511999999999",
+
+      // Chave Pix da conta da Eloá (recomenda-se usar uma Chave Aleatória para privacidade)
+      chavePix: "sua-chave-pix-aleatoria-aqui",
+
+      // Nome do recebedor no Pix (máx 25 caracteres, SEM acentos)
+      nomeRecebedorPix: "ELOA",
+
+      // Cidade do recebedor no Pix (máx 15 caracteres, SEM acentos)
+      cidadePix: "COTIA",
+
+      // Aviso de produção exibido no topo da loja
+      prazoProducao: "Peças feitas sob encomenda • Produção em 1 a 2 dias úteis • Entrega em mãos no condomínio",
+
+      // Prefixo curto para identificar os pedidos no extrato Pix
+      txidPrefixo: "ELOA3D"
+    };
+
+    /* =====================================================================
+       2. PALETA PADRÃO DE CORES (USADA QUANDO A COLUNA "cores" FOR "Padrao")
+    ===================================================================== */
+    const CORES_PADRAO = [
+      { nome: "Preto",        hex: "#1e293b" },
+      { nome: "Branco",       hex: "#f8fafc" },
+      { nome: "Rosa",         hex: "#f472b6" },
+      { nome: "Azul Silk",    hex: "#38bdf8" },
+      { nome: "Dourado Silk", hex: "#eab308" },
+      { nome: "Verde Menta",  hex: "#34d399" },
+      { nome: "Roxo",         hex: "#8b5cf6" },
+      { nome: "Vermelho",     hex: "#ef4444" }
+    ];
+
+    /* =====================================================================
+       3. CATÁLOGO DE RESERVA (FALLBACK LOCAL)
+       Usado automaticamente caso a planilha esteja vazia ou a conexão oscile.
+    ===================================================================== */
+    const PRODUTOS_BACKUP = [
+      {
+        id: "kit-bag-clip",
+        nome: "Kit 4 Prendedores de Embalagens (Bag Clip)",
+        categoria: "Utilidades",
+        material: "PETG Alta Resistência",
+        descricao: "Mantém pacotes de café, salgadinhos, arroz e congelados sempre bem fechados. Design com dobradiça reforçada, trava de encaixe firme e ranhuras antiderrapantes. Feito em PETG, suporta freezer e uso diário intenso.",
+        tamanhos: [
+          { nome: "85mm (P)",  preco: 15.00 },
+          { nome: "100mm (M)", preco: 18.00 },
+          { nome: "120mm (G)", preco: 20.00 }
+        ],
+        cores: null,
+        notaCor: "Kit com 4 unidades • Cores conforme disponibilidade",
+        permiteTextoPersonalizado: false,
+        imagens: [
+          "fotos/bag-clip-1.jpg",
+          "fotos/bag-clip-2.jpg",
+          "fotos/bag-clip-3.jpg"
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       4. ESTADO DA APLICAÇÃO
+    ===================================================================== */
+    let PRODUTOS = [];
+    let categoriaAtiva = "Todos";
+    let carrinho = []; // { uid, produtoId, nome, preco, tamanhoNome, corNome, corHex, textoPersonalizado, quantidade }
+    let corSelecionadaPorProduto = {};     // { produtoId: indexDaCor }
+    let tamanhoSelecionadoPorProduto = {}; // { produtoId: indexDoTamanho }
+    let imagemAtivaPorProduto = {};        // { produtoId: indexDaImagem }
+    let ultimoPayloadPix = "";
+
+    /* =====================================================================
+       5. LEITOR E CONVERSOR DA PLANILHA DO GOOGLE (CSV)
+    ===================================================================== */
+    function normalizarChaveColuna(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, "_");
+    }
+
+    function gerarSlugId(texto, fallbackIndex) {
+      const slug = String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return slug || `produto-${fallbackIndex + 1}`;
+    }
+
+    function parseNumeroBRL(valorStr) {
+      if (typeof valorStr === "number") return valorStr;
+      const limpo = String(valorStr || "")
+        .replace(/R\$/gi, "")
+        .replace(/\s/g, "")
+        .replace(/\./g, (match, offset, str) => {
+          return str.indexOf(",") > offset ? "" : ".";
+        })
+        .replace(",", ".");
+      const num = parseFloat(limpo);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function interpretarSimNao(valor, padrao = false) {
+      const v = normalizarChaveColuna(valor);
+      if (!v) return padrao;
+      return ["sim", "s", "yes", "true", "1", "ativo"].includes(v);
+    }
+
+    /**
+     * Parser RFC-4180 para CSV (suporta vírgulas e quebras de linha dentro de aspas)
+     */
+    function parseCSV(csvTexto) {
+      const linhas = [];
+      let linhaAtual = [];
+      let campoAtual = "";
+      let dentroAspas = false;
+
+      for (let i = 0; i < csvTexto.length; i++) {
+        const char = csvTexto[i];
+        const proxChar = csvTexto[i + 1];
+
+        if (dentroAspas) {
+          if (char === '"' && proxChar === '"') {
+            campoAtual += '"';
+            i++;
+          } else if (char === '"') {
+            dentroAspas = false;
+          } else {
+            campoAtual += char;
+          }
+        } else {
+          if (char === '"') {
+            dentroAspas = true;
+          } else if (char === ",") {
+            linhaAtual.push(campoAtual);
+            campoAtual = "";
+          } else if (char === "\r" && proxChar === "\n") {
+            linhaAtual.push(campoAtual);
+            linhas.push(linhaAtual);
+            linhaAtual = [];
+            campoAtual = "";
+            i++;
+          } else if (char === "\n" || char === "\r") {
+            linhaAtual.push(campoAtual);
+            linhas.push(linhaAtual);
+            linhaAtual = [];
+            campoAtual = "";
+          } else {
+            campoAtual += char;
+          }
+        }
+      }
+
+      if (campoAtual.length > 0 || linhaAtual.length > 0) {
+        linhaAtual.push(campoAtual);
+        linhas.push(linhaAtual);
+      }
+
+      return linhas.filter(l => l.some(cel => cel.trim() !== ""));
+    }
+
+    function converterLinhaPlanilhaParaProduto(obj, idx) {
+      if (obj.ativo !== undefined && obj.ativo.trim() !== "") {
+        if (!interpretarSimNao(obj.ativo, true)) return null;
+      }
+
+      const nome = (obj.nome || "").trim();
+      if (!nome) return null;
+
+      const id = (obj.id || "").trim() || gerarSlugId(nome, idx);
+      const categoria = (obj.categoria || "Geral").trim();
+      const material = (obj.material || "").trim();
+      const descricao = (obj.descricao || "").trim();
+      const precoBase = parseNumeroBRL(obj.preco);
+
+      let tamanhos = null;
+      if (obj.tamanhos && obj.tamanhos.trim() !== "") {
+        const partes = obj.tamanhos.split("|").map(p => p.trim()).filter(Boolean);
+        const listaTamanhos = partes.map(parte => {
+          const sepIdx = parte.lastIndexOf(":");
+          if (sepIdx !== -1) {
+            const nomeTam = parte.substring(0, sepIdx).trim();
+            const precoTam = parseNumeroBRL(parte.substring(sepIdx + 1));
+            return { nome: nomeTam, preco: precoTam || precoBase };
+          }
+          return { nome: parte, preco: precoBase };
+        });
+        if (listaTamanhos.length > 0) tamanhos = listaTamanhos;
+      }
+
+      let cores = null;
+      const coresRaw = (obj.cores || "").trim();
+      if (coresRaw !== "") {
+        if (normalizarChaveColuna(coresRaw) === "padrao") {
+          cores = CORES_PADRAO;
+        } else {
+          const listaCores = coresRaw.split("|").map(item => {
+            const [nomeCor, hexCor] = item.split(":").map(s => s.trim());
+            if (!nomeCor) return null;
+            return {
+              nome: nomeCor,
+              hex: hexCor && hexCor.startsWith("#") ? hexCor : "#8b5cf6"
+            };
+          }).filter(Boolean);
+          if (listaCores.length > 0) cores = listaCores;
+        }
+      }
+
+      const notaCor = (obj.nota_cor || obj.notacor || "").trim();
+      const permiteTextoPersonalizado = interpretarSimNao(
+        obj.texto_personalizado || obj.textopersonalizado,
+        false
+      );
+
+      let imagens = [];
+      const fotosRaw = (obj.fotos || obj.imagens || obj.foto || "").trim();
+      if (fotosRaw !== "") {
+        imagens = fotosRaw.split("|").map(url => url.trim()).filter(Boolean);
+      }
+
+      return {
+        id,
+        nome,
+        categoria,
+        material,
+        preco: precoBase,
+        descricao,
+        tamanhos,
+        cores,
+        notaCor,
+        permiteTextoPersonalizado,
+        imagens
+      };
+    }
+
+    async function carregarCatalogo() {
+      const avisoBackup = document.getElementById("aviso-catalogo-backup");
+      avisoBackup.classList.add("hidden");
+
+      const urlConfigurada = (CONFIG.planilhaCsvUrl || "").trim();
+      if (!urlConfigurada) {
+        PRODUTOS = PRODUTOS_BACKUP;
+        renderizarCategorias();
+        renderizarProdutos();
+        return;
+      }
+
+      try {
+        const separador = urlConfigurada.includes("?") ? "&" : "?";
+        const resposta = await fetch(`${urlConfigurada}${separador}t=${Date.now()}`);
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+
+        const csvTexto = await resposta.text();
+        const matriz = parseCSV(csvTexto);
+        if (matriz.length < 2) throw new Error("Planilha sem linhas de dados");
+
+        const cabecalhos = matriz[0].map(normalizarChaveColuna);
+        const produtosPlanilha = [];
+
+        for (let i = 1; i < matriz.length; i++) {
+          const linhaObj = {};
+          cabecalhos.forEach((col, colIdx) => {
+            linhaObj[col] = matriz[i][colIdx] !== undefined ? matriz[i][colIdx] : "";
+          });
+          const prod = converterLinhaPlanilhaParaProduto(linhaObj, i - 1);
+          if (prod) produtosPlanilha.push(prod);
+        }
+
+        if (produtosPlanilha.length === 0) {
+          throw new Error("Nenhum produto ativo encontrado na planilha");
+        }
+
+        PRODUTOS = produtosPlanilha;
+      } catch (erro) {
+        console.warn("Usando catálogo de reserva:", erro);
+        PRODUTOS = PRODUTOS_BACKUP;
+        avisoBackup.classList.remove("hidden");
+      }
+
+      renderizarCategorias();
+      renderizarProdutos();
+    }
+
+    /* =====================================================================
+       6. ILUSTRAÇÕES SVG AUTOMÁTICAS (FALLBACK QUANDO A FOTO NÃO CARREGA)
+    ===================================================================== */
+    function obterIlustracaoSVG(produtoId, corHex, slideIndex = 0) {
+      if (produtoId === "kit-bag-clip") {
+        const coresSlides = [
+          { corpo: "#1e293b", detalhe: "#f97316", fundo: "#38bdf8" },
+          { corpo: "#38bdf8", detalhe: "#0284c7", fundo: "#f472b6" },
+          { corpo: "#facc15", detalhe: "#ca8a04", fundo: "#1e293b" }
+        ];
+        const paleta = coresSlides[slideIndex % coresSlides.length];
+
+        if (slideIndex % 3 === 2) {
+          return `
+            <svg viewBox="0 0 220 130" class="w-48 h-28 drop-shadow-md">
+              <path d="M55 24 L170 55" stroke="${paleta.corpo}" stroke-width="14" stroke-linecap="round"/>
+              <path d="M55 24 L160 102" stroke="${paleta.corpo}" stroke-width="14" stroke-linecap="round"/>
+              <circle cx="55" cy="24" r="9" fill="${paleta.detalhe}" stroke="#ffffff" stroke-width="2"/>
+              <path d="M168 55 L178 46" stroke="${paleta.detalhe}" stroke-width="6" stroke-linecap="round"/>
+              <text x="110" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">Prévia SVG • Foto ${slideIndex + 1}</text>
+            </svg>`;
+        }
+
+        return `
+          <svg viewBox="0 0 220 130" class="w-48 h-28 drop-shadow-md">
+            <g transform="translate(-8, -14) rotate(-6 110 65)" opacity="0.45">
+              <rect x="36" y="42" width="144" height="22" rx="8" fill="${paleta.fundo}"/>
+            </g>
+            <rect x="30" y="48" width="156" height="28" rx="9" fill="${paleta.corpo}"/>
+            <rect x="38" y="60" width="136" height="5" rx="2.5" fill="${paleta.detalhe}"/>
+            <circle cx="42" cy="62" r="5" fill="${paleta.detalhe}"/>
+            <path d="M180 48 L190 48 Q196 48 196 55 L196 72 Q196 78 188 78 L178 78" fill="none" stroke="${paleta.corpo}" stroke-width="6" stroke-linecap="round"/>
+            <line x1="146" y1="51" x2="152" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <line x1="154" y1="51" x2="160" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <line x1="162" y1="51" x2="168" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <text x="110" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">Prévia SVG • Foto ${slideIndex + 1}</text>
+          </svg>`;
+      }
+
+      const cor = corHex || "#8b5cf6";
+      const isBranco = cor.toLowerCase() === "#f8fafc";
+      const strokeCor = isBranco ? "#64748b" : "#ffffff";
+
+      return `
+        <svg viewBox="0 0 160 120" class="w-28 h-24 drop-shadow-md">
+          <polygon points="80,20 130,45 130,85 80,110 30,85 30,45" fill="${cor}" stroke="${strokeCor}" stroke-width="2"/>
+          <polyline points="30,45 80,70 130,45" fill="none" stroke="${strokeCor}" stroke-width="2"/>
+          <line x1="80" y1="70" x2="80" y2="110" stroke="${strokeCor}" stroke-width="2"/>
+        </svg>`;
+    }
+
+    /* =====================================================================
+       7. UTILITÁRIOS DE FORMATAÇÃO E TOAST
+    ===================================================================== */
+    function formatarMoeda(valor) {
+      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    let toastTimeout = null;
+    function mostrarToast(mensagem, icone = "✅") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-texto").textContent = mensagem;
+      document.getElementById("toast-icone").textContent = icone;
+
+      toast.classList.remove("opacity-0", "-translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "-translate-y-3");
+      }, 2400);
+    }
+
+    /* =====================================================================
+       8. RENDERIZAÇÃO DE CATEGORIAS, CARROSSEL E PRODUTOS
+    ===================================================================== */
+    function obterCategoriasUnicas() {
+      const setCats = new Set(["Todos"]);
+      PRODUTOS.forEach(p => {
+        if (p.categoria) setCats.add(p.categoria);
+      });
+      return Array.from(setCats);
+    }
+
+    function renderizarCategorias() {
+      const container = document.getElementById("barra-categorias");
+      const categorias = obterCategoriasUnicas();
+
+      if (!categorias.includes(categoriaAtiva)) {
+        categoriaAtiva = "Todos";
+      }
+
+      container.innerHTML = categorias.map(cat => {
+        const ativa = cat === categoriaAtiva;
+        const classes = ativa
+          ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+          : "bg-white text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200";
+        return `
+          <button
+            onclick="selecionarCategoria('${cat.replace(/'/g, "\\'")}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition active:scale-95 ${classes}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaAtiva = cat;
+      renderizarCategorias();
+      renderizarProdutos();
+    }
+
+    function obterPrecoAtualProduto(prod) {
+      if (prod.tamanhos && prod.tamanhos.length > 0) {
+        const idxTam = tamanhoSelecionadoPorProduto[prod.id] || 0;
+        return prod.tamanhos[idxTam].preco;
+      }
+      return prod.preco || 0;
+    }
+
+    function selecionarTamanhoProduto(produtoId, indexTamanho) {
+      const prod = PRODUTOS.find(p => p.id === produtoId);
+      if (!prod || !prod.tamanhos) return;
+
+      tamanhoSelecionadoPorProduto[produtoId] = indexTamanho;
+      const tamAtual = prod.tamanhos[indexTamanho];
+
+      const precoEl = document.getElementById(`preco-produto-${produtoId}`);
+      if (precoEl) {
+        precoEl.textContent = formatarMoeda(tamAtual.preco);
+      }
+
+      prod.tamanhos.forEach((_, idx) => {
+        const btn = document.getElementById(`btn-tamanho-${produtoId}-${idx}`);
+        if (!btn) return;
+        if (idx === indexTamanho) {
+          btn.className = "flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm";
+        } else {
+          btn.className = "flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50";
+        }
+      });
+    }
+
+    function selecionarCorProduto(produtoId, indexCor) {
+      const prod = PRODUTOS.find(p => p.id === produtoId);
+      if (!prod || !prod.cores || prod.cores.length === 0) return;
+
+      corSelecionadaPorProduto[produtoId] = indexCor;
+      const cor = prod.cores[indexCor];
+
+      const labelCor = document.getElementById(`cor-nome-${produtoId}`);
+      if (labelCor) labelCor.textContent = cor.nome;
+
+      prod.cores.forEach((_, idx) => {
+        const btn = document.getElementById(`btn-cor-${produtoId}-${idx}`);
+        if (!btn) return;
+        if (idx === indexCor) {
+          btn.classList.add("ring-2", "ring-offset-2", "ring-indigo-600", "scale-110");
+        } else {
+          btn.classList.remove("ring-2", "ring-offset-2", "ring-indigo-600", "scale-110");
+        }
+      });
+
+      const svgWrapper = document.getElementById(`svg-wrapper-${produtoId}`);
+      if (svgWrapper) {
+        const slideIdx = imagemAtivaPorProduto[produtoId] || 0;
+        svgWrapper.innerHTML = obterIlustracaoSVG(produtoId, cor.hex, slideIdx);
+      }
+    }
+
+    function navegarImagemProduto(produtoId, direcao) {
+      const prod = PRODUTOS.find(p => p.id === produtoId);
+      if (!prod || !prod.imagens || prod.imagens.length <= 1) return;
+
+      const total = prod.imagens.length;
+      const atual = imagemAtivaPorProduto[produtoId] || 0;
+      const proximo = (atual + direcao + total) % total;
+      definirImagemProduto(produtoId, proximo);
+    }
+
+    function definirImagemProduto(produtoId, indexImagem) {
+      const prod = PRODUTOS.find(p => p.id === produtoId);
+      if (!prod || !prod.imagens || !prod.imagens[indexImagem]) return;
+
+      imagemAtivaPorProduto[produtoId] = indexImagem;
+      const imgEl = document.getElementById(`img-produto-${produtoId}`);
+      const svgWrapper = document.getElementById(`svg-wrapper-${produtoId}`);
+
+      if (imgEl && svgWrapper) {
+        imgEl.style.display = "block";
+        svgWrapper.style.display = "none";
+        imgEl.src = prod.imagens[indexImagem];
+
+        const corHex = (prod.cores && prod.cores.length > 0)
+          ? prod.cores[corSelecionadaPorProduto[produtoId] || 0].hex
+          : null;
+        svgWrapper.innerHTML = obterIlustracaoSVG(produtoId, corHex, indexImagem);
+      }
+
+      prod.imagens.forEach((_, idx) => {
+        const dot = document.getElementById(`dot-img-${produtoId}-${idx}`);
+        if (!dot) return;
+        if (idx === indexImagem) {
+          dot.className = "w-5 h-2 rounded-full bg-indigo-600 transition-all";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-white/80 hover:bg-white transition-all shadow-sm";
+        }
+      });
+    }
+
+    function renderizarProdutos() {
+      const grid = document.getElementById("grid-produtos");
+      const filtrados = categoriaAtiva === "Todos"
+        ? PRODUTOS
+        : PRODUTOS.filter(p => p.categoria === categoriaAtiva);
+
+      grid.innerHTML = filtrados.map(prod => {
+        if (tamanhoSelecionadoPorProduto[prod.id] === undefined) {
+          tamanhoSelecionadoPorProduto[prod.id] = 0;
+        }
+        if (corSelecionadaPorProduto[prod.id] === undefined) {
+          corSelecionadaPorProduto[prod.id] = 0;
+        }
+        if (imagemAtivaPorProduto[prod.id] === undefined) {
+          imagemAtivaPorProduto[prod.id] = 0;
+        }
+
+        const temCores = Array.isArray(prod.cores) && prod.cores.length > 0;
+        const temTamanhos = Array.isArray(prod.tamanhos) && prod.tamanhos.length > 0;
+        const temImagens = Array.isArray(prod.imagens) && prod.imagens.length > 0;
+
+        const idxTam = tamanhoSelecionadoPorProduto[prod.id];
+        const idxCor = corSelecionadaPorProduto[prod.id];
+        const idxImg = imagemAtivaPorProduto[prod.id];
+        const corAtual = temCores ? prod.cores[idxCor] : null;
+        const precoAtual = obterPrecoAtualProduto(prod);
+
+        const controlesCarrossel = (temImagens && prod.imagens.length > 1)
+          ? `
+            <button
+              type="button"
+              onclick="navegarImagemProduto('${prod.id}', -1)"
+              aria-label="Foto anterior"
+              class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick="navegarImagemProduto('${prod.id}', 1)"
+              aria-label="Próxima foto"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+              ${prod.imagens.map((_, idx) => `
+                <button
+                  type="button"
+                  id="dot-img-${prod.id}-${idx}"
+                  onclick="definirImagemProduto('${prod.id}', ${idx})"
+                  aria-label="Ver foto ${idx + 1}"
+                  class="${idx === idxImg ? 'w-5 h-2 rounded-full bg-indigo-600' : 'w-2 h-2 rounded-full bg-white/80 hover:bg-white shadow-sm'} transition-all"
+                ></button>
+              `).join("")}
+            </div>
+          `
+          : "";
+
+        const areaImagem = temImagens
+          ? `
+            <img
+              id="img-produto-${prod.id}"
+              src="${prod.imagens[idxImg]}"
+              alt="${prod.nome}"
+              onerror="this.style.display='none'; document.getElementById('svg-wrapper-${prod.id}').style.display='flex';"
+              class="w-full h-52 object-cover"
+            />
+            <div
+              id="svg-wrapper-${prod.id}"
+              style="display:none"
+              class="w-full h-52 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 flex items-center justify-center"
+            >
+              ${obterIlustracaoSVG(prod.id, corAtual ? corAtual.hex : null, idxImg)}
+            </div>
+            ${controlesCarrossel}
+          `
+          : `
+            <div id="svg-wrapper-${prod.id}" class="w-full h-52 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 flex items-center justify-center">
+              ${obterIlustracaoSVG(prod.id, corAtual ? corAtual.hex : null, 0)}
+            </div>
+          `;
+
+        const seletorTamanhosHtml = temTamanhos
+          ? `
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-semibold text-slate-600">Escolha o tamanho:</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${prod.tamanhos.map((t, idx) => {
+                  const ativo = idx === idxTam;
+                  const cls = ativo
+                    ? "flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                    : "flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50";
+                  return `
+                    <button
+                      type="button"
+                      id="btn-tamanho-${prod.id}-${idx}"
+                      onclick="selecionarTamanhoProduto('${prod.id}', ${idx})"
+                      class="${cls}"
+                    >
+                      ${t.nome}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `
+          : "";
+
+        let blocoCorHtml = "";
+        if (temCores) {
+          const bolinhasHtml = prod.cores.map((c, idx) => {
+            const selecionada = idx === idxCor ? "ring-2 ring-offset-2 ring-indigo-600 scale-110" : "";
+            const bordaBranco = c.hex.toLowerCase() === "#f8fafc" ? "border border-slate-300" : "border border-black/10";
+            return `
+              <button
+                type="button"
+                id="btn-cor-${prod.id}-${idx}"
+                title="${c.nome}"
+                aria-label="Cor ${c.nome}"
+                onclick="selecionarCorProduto('${prod.id}', ${idx})"
+                style="background-color: ${c.hex};"
+                class="w-6 h-6 rounded-full transition-transform ${bordaBranco} ${selecionada}"
+              ></button>
+            `;
+          }).join("");
+
+          blocoCorHtml = `
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-semibold text-slate-600">Cor do filamento:</span>
+                <span id="cor-nome-${prod.id}" class="font-bold text-indigo-600">${corAtual.nome}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${bolinhasHtml}
+              </div>
+            </div>
+          `;
+        } else if (prod.notaCor) {
+          blocoCorHtml = `
+            <p class="mt-3 text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
+              <span>🎨</span>
+              <span>${prod.notaCor}</span>
+            </p>
+          `;
+        }
+
+        const campoTextoHtml = prod.permiteTextoPersonalizado
+          ? `
+            <div class="mt-3">
+              <label for="texto-personalizado-${prod.id}" class="block text-xs font-semibold text-slate-600 mb-1">
+                Nome ou texto para gravar:
+              </label>
+              <input
+                id="texto-personalizado-${prod.id}"
+                type="text"
+                maxlength="20"
+                placeholder="Ex: Eloá, Lucas, Casa 12..."
+                class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          `
+          : "";
+
+        return `
+          <article class="bg-white rounded-3xl shadow-sm hover:shadow-md transition border border-slate-200/70 overflow-hidden flex flex-col">
+            <div class="relative">
+              ${areaImagem}
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span class="bg-white/90 backdrop-blur-sm text-indigo-700 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                  ${prod.categoria}
+                </span>
+                ${prod.material ? `
+                  <span class="bg-emerald-600/95 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                    ${prod.material}
+                  </span>
+                ` : ""}
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-display text-lg font-bold text-slate-800 leading-snug">${prod.nome}</h2>
+                <span id="preco-produto-${prod.id}" class="font-display text-xl font-bold text-indigo-600 whitespace-nowrap">
+                  ${formatarMoeda(precoAtual)}
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed flex-1">
+                ${prod.descricao}
+              </p>
+
+              ${seletorTamanhosHtml}
+              ${blocoCorHtml}
+              ${campoTextoHtml}
+
+              <button
+                type="button"
+                onclick="adicionarAoCarrinho('${prod.id}')"
+                class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition text-white text-sm font-bold py-2.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Adicionar à Sacola</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+       9. LÓGICA DA SACOLA / CARRINHO
+    ===================================================================== */
+    function adicionarAoCarrinho(produtoId) {
+      const produto = PRODUTOS.find(p => p.id === produtoId);
+      if (!produto) return;
+
+      const temTamanhos = Array.isArray(produto.tamanhos) && produto.tamanhos.length > 0;
+      const temCores = Array.isArray(produto.cores) && produto.cores.length > 0;
+
+      const tamObj = temTamanhos ? produto.tamanhos[tamanhoSelecionadoPorProduto[produtoId] || 0] : null;
+      const corObj = temCores ? produto.cores[corSelecionadaPorProduto[produtoId] || 0] : null;
+      const precoUnitario = tamObj ? tamObj.preco : (produto.preco || 0);
+
+      let textoPersonalizado = "";
+      if (produto.permiteTextoPersonalizado) {
+        const inputTexto = document.getElementById(`texto-personalizado-${produtoId}`);
+        textoPersonalizado = inputTexto ? inputTexto.value.trim() : "";
+        if (!textoPersonalizado) {
+          mostrarToast("Digite o nome/texto para gravar na peça!", "✏️");
+          if (inputTexto) inputTexto.focus();
+          return;
+        }
+        inputTexto.value = "";
+      }
+
+      const tamanhoNome = tamObj ? tamObj.nome : "";
+      const corNome = corObj ? corObj.nome : "";
+      const corHex = corObj ? corObj.hex : "";
+
+      const uid = `${produto.id}__${tamanhoNome}__${corNome}__${textoPersonalizado.toLowerCase()}`;
+      const existente = carrinho.find(item => item.uid === uid);
+
+      if (existente) {
+        existente.quantidade += 1;
+      } else {
+        carrinho.push({
+          uid,
+          produtoId: produto.id,
+          nome: produto.nome,
+          preco: precoUnitario,
+          tamanhoNome,
+          corNome,
+          corHex,
+          textoPersonalizado,
+          quantidade: 1
+        });
+      }
+
+      const detalheToast = [tamanhoNome, corNome].filter(Boolean).join(" • ");
+      atualizarIndicadoresCarrinho();
+      mostrarToast(`${produto.nome}${detalheToast ? ` (${detalheToast})` : ""} adicionado!`, "🛍️");
+    }
+
+    function alterarQuantidade(uid, delta) {
+      const item = carrinho.find(i => i.uid === uid);
+      if (!item) return;
+
+      item.quantidade += delta;
+      if (item.quantidade <= 0) {
+        carrinho = carrinho.filter(i => i.uid !== uid);
+      }
+
+      atualizarIndicadoresCarrinho();
+      renderizarItensCarrinho();
+    }
+
+    function removerItem(uid) {
+      carrinho = carrinho.filter(i => i.uid !== uid);
+      atualizarIndicadoresCarrinho();
+      renderizarItensCarrinho();
+    }
+
+    function calcularTotalCarrinho() {
+      return carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
+    }
+
+    function calcularQtdTotalCarrinho() {
+      return carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+    }
+
+    function atualizarIndicadoresCarrinho() {
+      const qtd = calcularQtdTotalCarrinho();
+      const total = calcularTotalCarrinho();
+
+      const badgeTopo = document.getElementById("badge-topo");
+      const barraFlutuante = document.getElementById("barra-flutuante-sacola");
+
+      if (qtd > 0) {
+        badgeTopo.textContent = qtd;
+        badgeTopo.classList.remove("hidden");
+        barraFlutuante.classList.remove("hidden");
+        document.getElementById("flutuante-qtd").textContent = qtd === 1 ? "1 item" : `${qtd} itens`;
+        document.getElementById("flutuante-total").textContent = formatarMoeda(total);
+      } else {
+        badgeTopo.classList.add("hidden");
+        barraFlutuante.classList.add("hidden");
+      }
+    }
+
+    function renderizarItensCarrinho() {
+      const lista = document.getElementById("lista-itens-carrinho");
+      const formContainer = document.getElementById("form-entrega-container");
+      const rodape = document.getElementById("rodape-modal-carrinho");
+
+      if (carrinho.length === 0) {
+        lista.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <p class="text-4xl mb-2">🛍️</p>
+            <p class="font-semibold text-slate-600">Sua sacola está vazia</p>
+            <p class="text-xs mt-1">Escolha alguma peça 3D no catálogo para começar!</p>
+          </div>
+        `;
+        formContainer.classList.add("hidden");
+        rodape.classList.add("hidden");
+        return;
+      }
+
+      formContainer.classList.remove("hidden");
+      rodape.classList.remove("hidden");
+
+      lista.innerHTML = carrinho.map(item => {
+        const bordaBranco = item.corHex && item.corHex.toLowerCase() === "#f8fafc" ? "border border-slate-300" : "";
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-sm text-slate-800 truncate">${item.nome}</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-500">
+                ${item.tamanhoNome ? `<span>Tamanho: <strong class="text-slate-700">${item.tamanhoNome}</strong></span>` : ""}
+                ${item.corNome ? `
+                  <span class="flex items-center gap-1">
+                    <span class="w-3 h-3 rounded-full inline-block shrink-0 ${bordaBranco}" style="background-color:${item.corHex};"></span>
+                    Cor: <strong class="text-slate-700">${item.corNome}</strong>
+                  </span>
+                ` : ""}
+              </div>
+              ${item.textoPersonalizado ? `<p class="text-xs text-indigo-600 font-medium mt-0.5">Texto: "${item.textoPersonalizado}"</p>` : ""}
+              <p class="text-xs font-bold text-indigo-700 mt-1">${formatarMoeda(item.preco * item.quantidade)}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="alterarQuantidade('${item.uid}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 transition">−</button>
+              <span class="w-6 text-center text-sm font-bold">${item.quantidade}</span>
+              <button onclick="alterarQuantidade('${item.uid}', 1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 transition">+</button>
+              <button onclick="removerItem('${item.uid}')" title="Remover" class="ml-1 p-1.5 text-slate-400 hover:text-rose-500 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("carrinho-total").textContent = formatarMoeda(calcularTotalCarrinho());
+    }
+
+    function abrirModalCarrinho() {
+      document.getElementById("erro-formulario").classList.add("hidden");
+      renderizarItensCarrinho();
+      document.getElementById("modal-carrinho").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function fecharModalCarrinho() {
+      document.getElementById("modal-carrinho").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    /* =====================================================================
+       10. GERADOR DE PIX BR CODE (PADRÃO EMVCo / BANCO CENTRAL DO BRASIL)
+    ===================================================================== */
+    function normalizarTextoPix(texto, maxLen) {
+      return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9 ]/g, "")
+        .trim()
+        .toUpperCase()
+        .substring(0, maxLen);
+    }
+
+    function formatarCampoEMV(id, valor) {
+      const tamanho = String(valor.length).padStart(2, "0");
+      return `${id}${tamanho}${valor}`;
+    }
+
+    function calcularCRC16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function gerarPayloadPix({ chave, nome, cidade, valor, txid }) {
+      const nomeLimpo = normalizarTextoPix(nome || "LOJA", 25) || "LOJA";
+      const cidadeLimpa = normalizarTextoPix(cidade || "BRASIL", 15) || "BRASIL";
+      const txidLimpo = (txid || "PEDIDO").replace(/[^a-zA-Z0-9]/g, "").substring(0, 25) || "PEDIDO";
+
+      const gui = formatarCampoEMV("00", "br.gov.bcb.pix");
+      const chaveCampo = formatarCampoEMV("01", chave.trim());
+      const merchantAccountInfo = formatarCampoEMV("26", gui + chaveCampo);
+      const additionalData = formatarCampoEMV("62", formatarCampoEMV("05", txidLimpo));
+
+      let payload = "";
+      payload += formatarCampoEMV("00", "01");
+      payload += merchantAccountInfo;
+      payload += formatarCampoEMV("52", "0000");
+      payload += formatarCampoEMV("53", "986");
+      if (valor > 0) {
+        payload += formatarCampoEMV("54", valor.toFixed(2));
+      }
+      payload += formatarCampoEMV("58", "BR");
+      payload += formatarCampoEMV("59", nomeLimpo);
+      payload += formatarCampoEMV("60", cidadeLimpa);
+      payload += additionalData;
+      payload += "6304";
+
+      const crc = calcularCRC16(payload);
+      return payload + crc;
+    }
+
+    /* =====================================================================
+       11. FINALIZAÇÃO DO PEDIDO, QR CODE E WHATSAPP
+    ===================================================================== */
+    function finalizarEGerarPix() {
+      const nomeVizinho = document.getElementById("input-nome-vizinho").value.trim();
+      const enderecoVizinho = document.getElementById("input-endereco-vizinho").value.trim();
+      const obsVizinho = document.getElementById("input-obs-vizinho").value.trim();
+      const erroEl = document.getElementById("erro-formulario");
+
+      if (!nomeVizinho || !enderecoVizinho) {
+        erroEl.classList.remove("hidden");
+        return;
+      }
+      erroEl.classList.add("hidden");
+
+      const total = calcularTotalCarrinho();
+      const sufixo = String(Date.now()).slice(-4);
+      const txid = `${CONFIG.txidPrefixo}${sufixo}`.replace(/[^a-zA-Z0-9]/g, "").substring(0, 25);
+
+      ultimoPayloadPix = gerarPayloadPix({
+        chave: CONFIG.chavePix,
+        nome: CONFIG.nomeRecebedorPix,
+        cidade: CONFIG.cidadePix,
+        valor: total,
+        txid: txid
+      });
+
+      document.getElementById("pix-valor-display").textContent = formatarMoeda(total);
+      document.getElementById("pix-txid-display").textContent = `Pedido #${txid}`;
+      document.getElementById("pix-copia-cola").value = ultimoPayloadPix;
+
+      const qrContainer = document.getElementById("qrcode-container");
+      qrContainer.innerHTML = "";
+      try {
+        new QRCode(qrContainer, {
+          text: ultimoPayloadPix,
+          width: 192,
+          height: 192,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        qrContainer.innerHTML = `<p class="text-xs text-rose-500">Não foi possível desenhar o QR Code. Use o Pix Copia e Cola abaixo.</p>`;
+      }
+
+      const linhasItens = carrinho.map(item => {
+        const detalhes = [];
+        if (item.tamanhoNome) detalhes.push(`Tam: ${item.tamanhoNome}`);
+        if (item.corNome) detalhes.push(`Cor: ${item.corNome}`);
+        if (item.textoPersonalizado) detalhes.push(`Texto: "${item.textoPersonalizado}"`);
+        const extra = detalhes.length > 0 ? ` (${detalhes.join(" | ")})` : "";
+        return `• ${item.quantidade}x ${item.nome}${extra} — ${formatarMoeda(item.preco * item.quantidade)}`;
+      }).join("\n");
+
+      const mensagemWhats = [
+        `Olá! Fiz uma encomenda no *${CONFIG.nomeLoja}* 🎉`,
+        `🧾 *Pedido:* #${txid}`,
+        `👤 *Nome:* ${nomeVizinho}`,
+        `🏠 *Entrega:* ${enderecoVizinho}`,
+        obsVizinho ? `📝 *Obs:* ${obsVizinho}` : null,
+        ``,
+        `📦 *Peças escolhidas:*`,
+        linhasItens,
+        ``,
+        `💰 *Total:* ${formatarMoeda(total)}`,
+        ``,
+        `✅ Estou enviando o comprovante do Pix por aqui!`
+      ].filter(linha => linha !== null).join("\n");
+
+      const urlWhats = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagemWhats)}`;
+      document.getElementById("btn-enviar-whatsapp").href = urlWhats;
+
+      document.getElementById("modal-carrinho").classList.add("hidden");
+      document.getElementById("modal-pix").classList.remove("hidden");
+    }
+
+    function copiarCodigoPix() {
+      const input = document.getElementById("pix-copia-cola");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        mostrarToast("Código Pix copiado! Cole no app do seu banco.", "📋");
+      } catch (err) {
+        mostrarToast("Selecione e copie o código manualmente.", "ℹ️");
+      }
+    }
+
+    function fecharModalPix() {
+      document.getElementById("modal-pix").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function fazerNovoPedido() {
+      carrinho = [];
+      atualizarIndicadoresCarrinho();
+      fecharModalPix();
+      mostrarToast("Pronto para um novo pedido!", "✨");
+    }
+
+    /* =====================================================================
+       12. INICIALIZAÇÃO
+    ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.title = `${CONFIG.nomeLoja} • Peças em Impressão 3D`;
+      document.getElementById("header-nome-loja").textContent = CONFIG.nomeLoja;
+      document.getElementById("footer-nome-loja").textContent = CONFIG.nomeLoja;
+      document.getElementById("header-prazo-producao").textContent = CONFIG.prazoProducao;
+
+      atualizarIndicadoresCarrinho();
+      carregarCatalogo();
+    });
+  </script>
+</body>
+</html>
