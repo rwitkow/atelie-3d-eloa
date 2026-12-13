@@ -8,7 +8,7 @@
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Fonte Inter + Fredoka (para títulos acolhedores) -->
+  <!-- Fonte Inter + Fredoka -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,19 +23,6 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             display: ['Fredoka', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f5f3ff',
-              100: '#ede9fe',
-              500: '#7c3aed',
-              600: '#6d28d9',
-              700: '#5b21b6',
-            },
-            coral: {
-              500: '#f43f5e',
-              600: '#e11d48',
-            }
           }
         }
       }
@@ -43,15 +30,8 @@
   </script>
 
   <style>
-    /* Esconde barra de rolagem horizontal mantendo funcionalidade */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Garante centralização e nitidez da imagem do QR Code */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     #qrcode-container img,
     #qrcode-container canvas {
       margin: 0 auto;
@@ -68,7 +48,6 @@
     <div class="max-w-5xl mx-auto px-4 pt-7 pb-8">
       <div class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <!-- Ícone 3D estilizado -->
           <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner shrink-0">
             <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -86,7 +65,6 @@
           </div>
         </div>
 
-        <!-- Botão discreto da sacola no topo -->
         <button
           onclick="abrirModalCarrinho()"
           aria-label="Abrir sacola"
@@ -101,7 +79,6 @@
         </button>
       </div>
 
-      <!-- Aviso amigável de produção e entrega -->
       <div class="mt-5 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white/95 flex items-center gap-2.5">
         <span class="text-lg leading-none">✨</span>
         <p id="header-prazo-producao" class="leading-snug font-medium">
@@ -116,9 +93,7 @@
   ===================================================================== -->
   <nav class="sticky top-0 z-20 bg-slate-50/90 backdrop-blur-md border-b border-slate-200/70">
     <div class="max-w-5xl mx-auto px-4 py-3">
-      <div id="barra-categorias" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <!-- Botões de categoria gerados via JS -->
-      </div>
+      <div id="barra-categorias" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
     </div>
   </nav>
 
@@ -126,29 +101,37 @@
        CATÁLOGO DE PRODUTOS
   ===================================================================== -->
   <main class="max-w-5xl mx-auto px-4 pt-6">
-    <!-- Aviso discreto caso caia no catálogo de reserva -->
     <div id="aviso-catalogo-backup" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
-      <span>ℹ️ Exibindo catálogo salvo (preencha a planilha publicada para sincronizar).</span>
-      <button onclick="carregarCatalogo()" class="font-bold underline hover:text-amber-950 shrink-0">Atualizar</button>
+      <span>ℹ️ Exibindo catálogo salvo (verifique a conexão com a planilha para sincronizar).</span>
+      <button onclick="carregarCatalogo(true)" class="font-bold underline hover:text-amber-950 shrink-0">Atualizar</button>
     </div>
 
     <div id="grid-produtos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- Skeleton de carregamento inicial -->
       <div class="bg-white rounded-3xl border border-slate-200/70 overflow-hidden animate-pulse">
         <div class="h-52 bg-slate-200"></div>
         <div class="p-4 space-y-3">
           <div class="h-5 bg-slate-200 rounded w-3/4"></div>
           <div class="h-3 bg-slate-200 rounded w-full"></div>
-          <div class="h-3 bg-slate-200 rounded w-5/6"></div>
           <div class="h-10 bg-slate-200 rounded-2xl mt-4"></div>
         </div>
       </div>
     </div>
 
-    <!-- Rodapé simples -->
-    <footer class="mt-12 mb-6 text-center text-xs text-slate-400">
+    <!-- Rodapé com botão discreto de Administração -->
+    <footer class="mt-12 mb-6 text-center text-xs text-slate-400 space-y-1.5">
       <p>Feito com 💜 para o <span id="footer-nome-loja" class="font-semibold text-slate-500">Ateliê 3D da Eloá</span></p>
-      <p class="mt-1">Pagamento via Pix direto • Sem taxas extras</p>
+      <p>Pagamento via Pix direto • Sem taxas extras</p>
+      <div class="pt-2">
+        <button
+          onclick="abrirModalAdmin()"
+          class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-indigo-600 transition px-3 py-1.5 rounded-full hover:bg-indigo-50"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Área Administrativa</span>
+        </button>
+      </div>
     </footer>
   </main>
 
@@ -161,9 +144,7 @@
       class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition text-white rounded-2xl shadow-xl shadow-indigo-600/30 px-5 py-3.5 flex items-center justify-between gap-4"
     >
       <div class="flex items-center gap-3">
-        <span id="flutuante-qtd" class="bg-white/20 text-white font-bold text-sm px-2.5 py-1 rounded-xl">
-          0 itens
-        </span>
+        <span id="flutuante-qtd" class="bg-white/20 text-white font-bold text-sm px-2.5 py-1 rounded-xl">0 itens</span>
         <span class="font-semibold text-sm sm:text-base">Ver minha sacola</span>
       </div>
       <div class="flex items-center gap-2">
@@ -176,10 +157,10 @@
   </div>
 
   <!-- =====================================================================
-       TOAST DE FEEDBACK (ADICIONADO / COPIADO)
+       TOAST DE FEEDBACK
   ===================================================================== -->
   <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-3 transition-all duration-300">
-    <div id="toast-inner" class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
+    <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
       <span id="toast-icone">✅</span>
       <span id="toast-texto">Adicionado à sacola!</span>
     </div>
@@ -190,7 +171,6 @@
   ===================================================================== -->
   <div id="modal-carrinho" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Topo do Modal -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h2 class="font-display text-xl font-bold text-slate-800">Sua Sacola 🛍️</h2>
@@ -203,14 +183,9 @@
         </button>
       </div>
 
-      <!-- Conteúdo rolável -->
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
-        <!-- Lista de itens -->
-        <div id="lista-itens-carrinho" class="space-y-3">
-          <!-- Itens renderizados via JS -->
-        </div>
+        <div id="lista-itens-carrinho" class="space-y-3"></div>
 
-        <!-- Formulário de entrega -->
         <div id="form-entrega-container" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
           <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
             <span>🏠</span> Dados para entrega no condomínio
@@ -252,14 +227,12 @@
             ></textarea>
           </div>
 
-          <!-- Mensagem de erro de validação -->
           <p id="erro-formulario" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
             Por favor, preencha seu nome e sua Casa/Apto para continuar.
           </p>
         </div>
       </div>
 
-      <!-- Rodapé do Modal -->
       <div id="rodape-modal-carrinho" class="px-5 py-4 border-t border-slate-100 bg-white space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-slate-500">Total do pedido</span>
@@ -283,7 +256,6 @@
   ===================================================================== -->
   <div id="modal-pix" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Topo -->
       <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between">
         <div>
           <h2 class="font-display text-xl font-bold">Pagamento via Pix 💚</h2>
@@ -296,21 +268,17 @@
         </button>
       </div>
 
-      <!-- Conteúdo -->
       <div class="p-5 overflow-y-auto space-y-4 text-center">
-        <!-- Valor -->
         <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl py-3 px-4">
           <p class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Valor exato da encomenda</p>
           <p id="pix-valor-display" class="font-display text-3xl font-bold text-emerald-800 mt-0.5">R$ 0,00</p>
           <p id="pix-txid-display" class="text-[11px] text-emerald-600 mt-1 font-mono"></p>
         </div>
 
-        <!-- QR Code -->
         <div class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-4 inline-block mx-auto">
           <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center mx-auto"></div>
         </div>
 
-        <!-- Pix Copia e Cola -->
         <div class="text-left">
           <label for="pix-copia-cola" class="block text-xs font-semibold text-slate-600 mb-1.5">
             Pix Copia e Cola:
@@ -331,7 +299,6 @@
           </div>
         </div>
 
-        <!-- Passo 2: WhatsApp -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-800 text-left">
           <strong>Importante:</strong> Depois de pagar o Pix, clique no botão abaixo para enviar o seu pedido e o comprovante no WhatsApp para entrarmos na fila de impressão!
         </div>
@@ -360,42 +327,263 @@
   </div>
 
   <!-- =====================================================================
-       SCRIPT PRINCIPAL (PLANILHA GOOGLE + CATÁLOGO + SACOLA + PIX BR CODE)
+       MODAL DA ÁREA ADMINISTRATIVA (GERENCIAR PRODUTOS + UPLOAD DE FOTOS)
+  ===================================================================== -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-3xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Topo Admin -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🛠️</span>
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold leading-tight">Administração do Catálogo</h2>
+            <p class="text-xs text-slate-300">Suba fotos e salve produtos direto na planilha</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-admin-sair"
+            onclick="sairModoAdmin()"
+            class="hidden text-xs bg-white/10 hover:bg-white/20 text-slate-200 px-3 py-1.5 rounded-xl transition"
+          >
+            Sair / Trocar Chaves
+          </button>
+          <button onclick="fecharModalAdmin()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tela 1: Login / Conexão (salvo localmente no navegador) -->
+      <div id="admin-tela-login" class="p-6 overflow-y-auto space-y-4">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-900 space-y-1">
+          <p class="font-bold text-sm">🔐 Acesso Restrito (Salvo apenas neste dispositivo)</p>
+          <p>Para gravar na Planilha e enviar fotos para o GitHub com segurança, preencha os dados abaixo uma única vez.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            1. PIN de Administrador <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="admin-input-pin"
+            type="password"
+            placeholder="Mesmo PIN definido no Google Apps Script"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            2. URL do Web App (Google Apps Script) <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="admin-input-script-url"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Se você já colou essa URL no <code>CONFIG.appsScriptUrl</code>, ela aparece preenchida automaticamente.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            3. Token do GitHub (para subir fotos direto na pasta <code>fotos/</code>)
+          </label>
+          <input
+            id="admin-input-github-token"
+            type="password"
+            placeholder="github_pat_... (opcional se for colar links externos)"
+            class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Permite selecionar fotos da galeria do celular/PC e salvar automaticamente no repositório.</p>
+        </div>
+
+        <button
+          onclick="entrarModoAdmin()"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition text-white font-bold py-3 rounded-2xl shadow-lg shadow-indigo-600/20"
+        >
+          Acessar Painel Administrativo
+        </button>
+      </div>
+
+      <!-- Tela 2: Painel Principal Admin -->
+      <div id="admin-tela-painel" class="hidden flex-1 overflow-y-auto p-5 space-y-6">
+        <!-- Formulário de Novo / Editar Produto -->
+        <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="admin-form-titulo" class="font-display text-base font-bold text-slate-800">
+              ➕ Cadastrar Novo Produto
+            </h3>
+            <button
+              id="btn-admin-cancelar-edicao"
+              onclick="limparFormularioAdmin()"
+              class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline"
+            >
+              Cancelar edição (Novo)
+            </button>
+          </div>
+
+          <input type="hidden" id="admin-prod-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Produto *</label>
+              <input id="admin-prod-nome" type="text" placeholder="Ex: Kit 4 Prendedores Bag Clip" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Único (R$) *</label>
+                <input id="admin-prod-preco" type="text" placeholder="Ex: 18,00" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                <select id="admin-prod-ativo" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Sim">Ativo (Visível)</option>
+                  <option value="Não">Pausado (Oculto)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+              <input id="admin-prod-categoria" type="text" placeholder="Ex: Utilidades, Decoração, Chaveiros..." value="Utilidades" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Material / Selo (opcional)</label>
+              <input id="admin-prod-material" type="text" placeholder="Ex: PETG Alta Resistência ou PLA" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">
+                Opções de Tamanho <span class="font-normal text-slate-400">(mesmo preço, separadas por |)</span>
+              </label>
+              <input id="admin-prod-tamanhos" type="text" placeholder="Ex: 85mm (P) | 100mm (M) | 120mm (G)" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Opção de Cores</label>
+              <select id="admin-prod-cores" onchange="alternarCampoNotaCor()" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Sem escolha de cor</option>
+                <option value="Padrao">Paleta Padrão (8 cores de filamento)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="admin-wrapper-nota-cor">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Aviso sobre cores (opcional)</label>
+            <input id="admin-prod-notacor" type="text" placeholder="Ex: Kit com 4 unidades • Cores conforme disponibilidade" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
+            <textarea id="admin-prod-descricao" rows="2" placeholder="Descreva os detalhes e usos da peça..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="admin-prod-texto" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <label for="admin-prod-texto" class="text-xs font-medium text-slate-700">
+              Solicitar nome/texto personalizado do cliente (ideal para chaveiros e placas)
+            </label>
+          </div>
+
+          <!-- Upload e Gerenciamento de Imagens -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-700">📸 Fotos do Produto</p>
+                <p class="text-[11px] text-slate-400">As fotos são otimizadas automaticamente e salvas na pasta <code>fotos/</code></p>
+              </div>
+              <label class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Selecionar Fotos</span>
+                <input id="admin-input-arquivos" type="file" accept="image/*" multiple onchange="processarUploadFotosAdmin(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Barra de progresso do upload -->
+            <div id="admin-upload-status" class="hidden text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-2 rounded-xl"></div>
+
+            <!-- Lista de fotos vinculadas ao produto -->
+            <div id="admin-lista-fotos" class="flex flex-wrap gap-2.5"></div>
+
+            <!-- Campo manual caso queira digitar/colar caminho ou URL -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">
+                Caminhos/Links gravados na planilha (separados por <code>|</code>):
+              </label>
+              <input
+                id="admin-prod-fotos"
+                type="text"
+                oninput="renderizarMiniaturasAdmin()"
+                placeholder="fotos/minha-foto-1.jpg | fotos/minha-foto-2.jpg"
+                class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <button
+            id="btn-admin-salvar"
+            onclick="salvarProdutoNaPlanilha()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-bold py-3 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2"
+          >
+            <span>💾 Salvar Produto na Planilha</span>
+          </button>
+        </div>
+
+        <!-- Lista de Produtos Já Cadastrados na Planilha -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base font-bold text-slate-800">📦 Produtos na Planilha</h3>
+            <button onclick="carregarProdutosAdmin()" class="text-xs font-semibold text-indigo-600 hover:underline">
+              ↻ Recarregar lista
+            </button>
+          </div>
+          <div id="admin-lista-produtos" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT PRINCIPAL
   ===================================================================== -->
   <script>
     /* =====================================================================
-       1. CONFIGURAÇÕES DA LOJA — EDITE AQUI OS DADOS DA ELOÁ!
+       1. CONFIGURAÇÕES DA LOJA
     ===================================================================== */
     const CONFIG = {
-      // Nome exibido no topo e no rodapé da loja
       nomeLoja: "Ateliê 3D da Eloá",
 
-      // Link CSV da Planilha do Google (Arquivo > Compartilhar > Publicar na Web > CSV)
+      // Link CSV publicado da Planilha do Google (leitura rápida para os clientes)
       planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_6pscqxKkzYHL_b5ZXSYKmHIWMqpfpFhrxUg__28X_ECVmdjjdQdmHtWVOXMy3RciKUbyfWhscTGs/pub?gid=0&single=true&output=csv",
 
-      // Número do WhatsApp para receber os pedidos:
-      // Formato: Código do País (55) + DDD (11) + Número (sem espaços, traços ou parênteses)
-      whatsapp: "5511985259784",
+      // URL do Web App do Google Apps Script (para a Área Admin gravar na planilha)
+      appsScriptUrl: "",
 
-      // Chave Pix da conta da Eloá (recomenda-se usar uma Chave Aleatória para privacidade)
-      chavePix: "roni.witkowsky@hotmail.com",
+      // Dados do repositório GitHub onde o site e a pasta fotos/ estão hospedados
+      githubOwner: "rwitkow",
+      githubRepo: "atelie-3d-eloa",
+      githubBranch: "main",
 
-      // Nome do recebedor no Pix (máx 25 caracteres, SEM acentos)
-      nomeRecebedorPix: "Roni Witkowsky",
-
-      // Cidade do recebedor no Pix (máx 15 caracteres, SEM acentos)
+      // WhatsApp e Pix da Eloá
+      whatsapp: "5511999999999",
+      chavePix: "sua-chave-pix-aleatoria-aqui",
+      nomeRecebedorPix: "ELOA",
       cidadePix: "COTIA",
 
-      // Aviso de produção exibido no topo da loja
       prazoProducao: "Peças feitas sob encomenda • Produção em 1 a 2 dias úteis • Entrega em mãos no condomínio",
-
-      // Prefixo curto para identificar os pedidos no extrato Pix
       txidPrefixo: "ELOA3D"
     };
 
-    /* =====================================================================
-       2. PALETA PADRÃO DE CORES (USADA QUANDO A COLUNA "cores" FOR "Padrao")
-    ===================================================================== */
     const CORES_PADRAO = [
       { nome: "Preto",        hex: "#1e293b" },
       { nome: "Branco",       hex: "#f8fafc" },
@@ -407,23 +595,18 @@
       { nome: "Vermelho",     hex: "#ef4444" }
     ];
 
-    /* =====================================================================
-       3. CATÁLOGO DE RESERVA (FALLBACK LOCAL)
-       Usado automaticamente caso a planilha esteja vazia ou a conexão oscile.
-    ===================================================================== */
     const PRODUTOS_BACKUP = [
       {
         id: "kit-bag-clip",
+        ativo: true,
         nome: "Kit 4 Prendedores de Embalagens (Bag Clip)",
         categoria: "Utilidades",
         material: "PETG Alta Resistência",
-        descricao: "Mantém pacotes de café, salgadinhos, arroz e congelados sempre bem fechados. Design com dobradiça reforçada, trava de encaixe firme e ranhuras antiderrapantes. Feito em PETG, suporta freezer e uso diário intenso.",
-        tamanhos: [
-          { nome: "85mm (P)",  preco: 15.00 },
-          { nome: "100mm (M)", preco: 18.00 },
-          { nome: "120mm (G)", preco: 20.00 }
-        ],
+        preco: 18.00,
+        descricao: "Mantém pacotes de café, salgadinhos, arroz e congelados sempre bem fechados. Design com dobradiça reforçada, trava de encaixe firme e ranhuras antiderrapantes.",
+        tamanhos: ["85mm (P)", "100mm (M)", "120mm (G)"],
         cores: null,
+        coresRaw: "",
         notaCor: "Kit com 4 unidades • Cores conforme disponibilidade",
         permiteTextoPersonalizado: false,
         imagens: [
@@ -435,18 +618,19 @@
     ];
 
     /* =====================================================================
-       4. ESTADO DA APLICAÇÃO
+       2. ESTADO DA APLICAÇÃO
     ===================================================================== */
-    let PRODUTOS = [];
+    let TODOS_PRODUTOS_PLANILHA = []; // Inclui ativos e pausados (para o Admin)
+    let PRODUTOS = [];                // Apenas ativos (para a vitrine)
     let categoriaAtiva = "Todos";
-    let carrinho = []; // { uid, produtoId, nome, preco, tamanhoNome, corNome, corHex, textoPersonalizado, quantidade }
-    let corSelecionadaPorProduto = {};     // { produtoId: indexDaCor }
-    let tamanhoSelecionadoPorProduto = {}; // { produtoId: indexDoTamanho }
-    let imagemAtivaPorProduto = {};        // { produtoId: indexDaImagem }
+    let carrinho = [];
+    let corSelecionadaPorProduto = {};
+    let tamanhoSelecionadoPorProduto = {};
+    let imagemAtivaPorProduto = {};
     let ultimoPayloadPix = "";
 
     /* =====================================================================
-       5. LEITOR E CONVERSOR DA PLANILHA DO GOOGLE (CSV)
+       3. LEITOR E CONVERSOR DA PLANILHA (PREÇO ÚNICO POR PRODUTO)
     ===================================================================== */
     function normalizarChaveColuna(texto) {
       return String(texto || "")
@@ -457,7 +641,7 @@
         .replace(/\s+/g, "_");
     }
 
-    function gerarSlugId(texto, fallbackIndex) {
+    function gerarSlugId(texto, fallbackIndex = 0) {
       const slug = String(texto || "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -472,9 +656,7 @@
       const limpo = String(valorStr || "")
         .replace(/R\$/gi, "")
         .replace(/\s/g, "")
-        .replace(/\./g, (match, offset, str) => {
-          return str.indexOf(",") > offset ? "" : ".";
-        })
+        .replace(/\./g, (match, offset, str) => (str.indexOf(",") > offset ? "" : "."))
         .replace(",", ".");
       const num = parseFloat(limpo);
       return isNaN(num) ? 0 : num;
@@ -486,9 +668,6 @@
       return ["sim", "s", "yes", "true", "1", "ativo"].includes(v);
     }
 
-    /**
-     * Parser RFC-4180 para CSV (suporta vírgulas e quebras de linha dentro de aspas)
-     */
     function parseCSV(csvTexto) {
       const linhas = [];
       let linhaAtual = [];
@@ -540,31 +719,26 @@
     }
 
     function converterLinhaPlanilhaParaProduto(obj, idx) {
-      if (obj.ativo !== undefined && obj.ativo.trim() !== "") {
-        if (!interpretarSimNao(obj.ativo, true)) return null;
-      }
-
       const nome = (obj.nome || "").trim();
       if (!nome) return null;
+
+      const ativo = obj.ativo !== undefined && obj.ativo.trim() !== ""
+        ? interpretarSimNao(obj.ativo, true)
+        : true;
 
       const id = (obj.id || "").trim() || gerarSlugId(nome, idx);
       const categoria = (obj.categoria || "Geral").trim();
       const material = (obj.material || "").trim();
       const descricao = (obj.descricao || "").trim();
-      const precoBase = parseNumeroBRL(obj.preco);
+      const preco = parseNumeroBRL(obj.preco);
 
+      // Tamanhos simples (sem variação de preço; se houver ": 15,00" antigo, extrai só o nome)
       let tamanhos = null;
       if (obj.tamanhos && obj.tamanhos.trim() !== "") {
-        const partes = obj.tamanhos.split("|").map(p => p.trim()).filter(Boolean);
-        const listaTamanhos = partes.map(parte => {
-          const sepIdx = parte.lastIndexOf(":");
-          if (sepIdx !== -1) {
-            const nomeTam = parte.substring(0, sepIdx).trim();
-            const precoTam = parseNumeroBRL(parte.substring(sepIdx + 1));
-            return { nome: nomeTam, preco: precoTam || precoBase };
-          }
-          return { nome: parte, preco: precoBase };
-        });
+        const listaTamanhos = obj.tamanhos
+          .split("|")
+          .map(p => p.split(":")[0].trim())
+          .filter(Boolean);
         if (listaTamanhos.length > 0) tamanhos = listaTamanhos;
       }
 
@@ -600,42 +774,56 @@
 
       return {
         id,
+        ativo,
         nome,
         categoria,
         material,
-        preco: precoBase,
+        preco,
         descricao,
         tamanhos,
         cores,
+        coresRaw,
         notaCor,
         permiteTextoPersonalizado,
         imagens
       };
     }
 
-    async function carregarCatalogo() {
+    async function carregarCatalogo(forcarNoCache = false) {
       const avisoBackup = document.getElementById("aviso-catalogo-backup");
       avisoBackup.classList.add("hidden");
 
-      const urlConfigurada = (CONFIG.planilhaCsvUrl || "").trim();
-      if (!urlConfigurada) {
-        PRODUTOS = PRODUTOS_BACKUP;
-        renderizarCategorias();
-        renderizarProdutos();
-        return;
-      }
+      // Se houver Apps Script configurado e forcarNoCache estiver ativo, lê direto dele (sem delay de cache do CSV)
+      const scriptUrl = obterAdminConfig().scriptUrl;
+      const csvUrl = (CONFIG.planilhaCsvUrl || "").trim();
 
       try {
-        const separador = urlConfigurada.includes("?") ? "&" : "?";
-        const resposta = await fetch(`${urlConfigurada}${separador}t=${Date.now()}`);
+        if (forcarNoCache && scriptUrl) {
+          const resp = await fetch(`${scriptUrl}?action=list&t=${Date.now()}`);
+          const json = await resp.json();
+          if (json.ok && Array.isArray(json.produtos)) {
+            TODOS_PRODUTOS_PLANILHA = json.produtos
+              .map((row, idx) => converterLinhaPlanilhaParaProduto(row, idx))
+              .filter(Boolean);
+            PRODUTOS = TODOS_PRODUTOS_PLANILHA.filter(p => p.ativo);
+            renderizarCategorias();
+            renderizarProdutos();
+            return;
+          }
+        }
+
+        if (!csvUrl) throw new Error("CSV não configurado");
+
+        const separador = csvUrl.includes("?") ? "&" : "?";
+        const resposta = await fetch(`${csvUrl}${separador}t=${Date.now()}`);
         if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
 
         const csvTexto = await resposta.text();
         const matriz = parseCSV(csvTexto);
-        if (matriz.length < 2) throw new Error("Planilha sem linhas de dados");
+        if (matriz.length < 2) throw new Error("Planilha sem dados");
 
         const cabecalhos = matriz[0].map(normalizarChaveColuna);
-        const produtosPlanilha = [];
+        const listaCompleta = [];
 
         for (let i = 1; i < matriz.length; i++) {
           const linhaObj = {};
@@ -643,16 +831,18 @@
             linhaObj[col] = matriz[i][colIdx] !== undefined ? matriz[i][colIdx] : "";
           });
           const prod = converterLinhaPlanilhaParaProduto(linhaObj, i - 1);
-          if (prod) produtosPlanilha.push(prod);
+          if (prod) listaCompleta.push(prod);
         }
 
-        if (produtosPlanilha.length === 0) {
-          throw new Error("Nenhum produto ativo encontrado na planilha");
-        }
+        TODOS_PRODUTOS_PLANILHA = listaCompleta;
+        PRODUTOS = listaCompleta.filter(p => p.ativo);
 
-        PRODUTOS = produtosPlanilha;
+        if (PRODUTOS.length === 0 && listaCompleta.length === 0) {
+          throw new Error("Planilha vazia");
+        }
       } catch (erro) {
         console.warn("Usando catálogo de reserva:", erro);
+        TODOS_PRODUTOS_PLANILHA = PRODUTOS_BACKUP;
         PRODUTOS = PRODUTOS_BACKUP;
         avisoBackup.classList.remove("hidden");
       }
@@ -662,7 +852,7 @@
     }
 
     /* =====================================================================
-       6. ILUSTRAÇÕES SVG AUTOMÁTICAS (FALLBACK QUANDO A FOTO NÃO CARREGA)
+       4. ILUSTRAÇÕES SVG DE FALLBACK
     ===================================================================== */
     function obterIlustracaoSVG(produtoId, corHex, slideIndex = 0) {
       if (produtoId === "kit-bag-clip") {
@@ -672,18 +862,6 @@
           { corpo: "#facc15", detalhe: "#ca8a04", fundo: "#1e293b" }
         ];
         const paleta = coresSlides[slideIndex % coresSlides.length];
-
-        if (slideIndex % 3 === 2) {
-          return `
-            <svg viewBox="0 0 220 130" class="w-48 h-28 drop-shadow-md">
-              <path d="M55 24 L170 55" stroke="${paleta.corpo}" stroke-width="14" stroke-linecap="round"/>
-              <path d="M55 24 L160 102" stroke="${paleta.corpo}" stroke-width="14" stroke-linecap="round"/>
-              <circle cx="55" cy="24" r="9" fill="${paleta.detalhe}" stroke="#ffffff" stroke-width="2"/>
-              <path d="M168 55 L178 46" stroke="${paleta.detalhe}" stroke-width="6" stroke-linecap="round"/>
-              <text x="110" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">Prévia SVG • Foto ${slideIndex + 1}</text>
-            </svg>`;
-        }
-
         return `
           <svg viewBox="0 0 220 130" class="w-48 h-28 drop-shadow-md">
             <g transform="translate(-8, -14) rotate(-6 110 65)" opacity="0.45">
@@ -693,9 +871,6 @@
             <rect x="38" y="60" width="136" height="5" rx="2.5" fill="${paleta.detalhe}"/>
             <circle cx="42" cy="62" r="5" fill="${paleta.detalhe}"/>
             <path d="M180 48 L190 48 Q196 48 196 55 L196 72 Q196 78 188 78 L178 78" fill="none" stroke="${paleta.corpo}" stroke-width="6" stroke-linecap="round"/>
-            <line x1="146" y1="51" x2="152" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-            <line x1="154" y1="51" x2="160" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-            <line x1="162" y1="51" x2="168" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
             <text x="110" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">Prévia SVG • Foto ${slideIndex + 1}</text>
           </svg>`;
       }
@@ -713,10 +888,10 @@
     }
 
     /* =====================================================================
-       7. UTILITÁRIOS DE FORMATAÇÃO E TOAST
+       5. UTILITÁRIOS DE FORMATAÇÃO E TOAST
     ===================================================================== */
     function formatarMoeda(valor) {
-      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
     let toastTimeout = null;
@@ -732,11 +907,11 @@
       toastTimeout = setTimeout(() => {
         toast.classList.remove("opacity-100", "translate-y-0");
         toast.classList.add("opacity-0", "-translate-y-3");
-      }, 2400);
+      }, 2500);
     }
 
     /* =====================================================================
-       8. RENDERIZAÇÃO DE CATEGORIAS, CARROSSEL E PRODUTOS
+       6. RENDERIZAÇÃO DE CATEGORIAS, CARROSSEL E PRODUTOS
     ===================================================================== */
     function obterCategoriasUnicas() {
       const setCats = new Set(["Todos"]);
@@ -776,25 +951,11 @@
       renderizarProdutos();
     }
 
-    function obterPrecoAtualProduto(prod) {
-      if (prod.tamanhos && prod.tamanhos.length > 0) {
-        const idxTam = tamanhoSelecionadoPorProduto[prod.id] || 0;
-        return prod.tamanhos[idxTam].preco;
-      }
-      return prod.preco || 0;
-    }
-
     function selecionarTamanhoProduto(produtoId, indexTamanho) {
       const prod = PRODUTOS.find(p => p.id === produtoId);
       if (!prod || !prod.tamanhos) return;
 
       tamanhoSelecionadoPorProduto[produtoId] = indexTamanho;
-      const tamAtual = prod.tamanhos[indexTamanho];
-
-      const precoEl = document.getElementById(`preco-produto-${produtoId}`);
-      if (precoEl) {
-        precoEl.textContent = formatarMoeda(tamAtual.preco);
-      }
 
       prod.tamanhos.forEach((_, idx) => {
         const btn = document.getElementById(`btn-tamanho-${produtoId}-${idx}`);
@@ -866,11 +1027,9 @@
       prod.imagens.forEach((_, idx) => {
         const dot = document.getElementById(`dot-img-${produtoId}-${idx}`);
         if (!dot) return;
-        if (idx === indexImagem) {
-          dot.className = "w-5 h-2 rounded-full bg-indigo-600 transition-all";
-        } else {
-          dot.className = "w-2 h-2 rounded-full bg-white/80 hover:bg-white transition-all shadow-sm";
-        }
+        dot.className = idx === indexImagem
+          ? "w-5 h-2 rounded-full bg-indigo-600 transition-all"
+          : "w-2 h-2 rounded-full bg-white/80 hover:bg-white transition-all shadow-sm";
       });
     }
 
@@ -880,16 +1039,20 @@
         ? PRODUTOS
         : PRODUTOS.filter(p => p.categoria === categoriaAtiva);
 
+      if (filtrados.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 text-slate-400">
+            <p class="text-4xl mb-2">✨</p>
+            <p class="font-semibold text-slate-600">Nenhuma peça disponível nesta categoria no momento.</p>
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = filtrados.map(prod => {
-        if (tamanhoSelecionadoPorProduto[prod.id] === undefined) {
-          tamanhoSelecionadoPorProduto[prod.id] = 0;
-        }
-        if (corSelecionadaPorProduto[prod.id] === undefined) {
-          corSelecionadaPorProduto[prod.id] = 0;
-        }
-        if (imagemAtivaPorProduto[prod.id] === undefined) {
-          imagemAtivaPorProduto[prod.id] = 0;
-        }
+        if (tamanhoSelecionadoPorProduto[prod.id] === undefined) tamanhoSelecionadoPorProduto[prod.id] = 0;
+        if (corSelecionadaPorProduto[prod.id] === undefined) corSelecionadaPorProduto[prod.id] = 0;
+        if (imagemAtivaPorProduto[prod.id] === undefined) imagemAtivaPorProduto[prod.id] = 0;
 
         const temCores = Array.isArray(prod.cores) && prod.cores.length > 0;
         const temTamanhos = Array.isArray(prod.tamanhos) && prod.tamanhos.length > 0;
@@ -899,39 +1062,18 @@
         const idxCor = corSelecionadaPorProduto[prod.id];
         const idxImg = imagemAtivaPorProduto[prod.id];
         const corAtual = temCores ? prod.cores[idxCor] : null;
-        const precoAtual = obterPrecoAtualProduto(prod);
 
         const controlesCarrossel = (temImagens && prod.imagens.length > 1)
           ? `
-            <button
-              type="button"
-              onclick="navegarImagemProduto('${prod.id}', -1)"
-              aria-label="Foto anterior"
-              class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
+            <button type="button" onclick="navegarImagemProduto('${prod.id}', -1)" aria-label="Foto anterior" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <button
-              type="button"
-              onclick="navegarImagemProduto('${prod.id}', 1)"
-              aria-label="Próxima foto"
-              class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+            <button type="button" onclick="navegarImagemProduto('${prod.id}', 1)" aria-label="Próxima foto" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-700 shadow flex items-center justify-center transition active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
             </button>
             <div class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
               ${prod.imagens.map((_, idx) => `
-                <button
-                  type="button"
-                  id="dot-img-${prod.id}-${idx}"
-                  onclick="definirImagemProduto('${prod.id}', ${idx})"
-                  aria-label="Ver foto ${idx + 1}"
-                  class="${idx === idxImg ? 'w-5 h-2 rounded-full bg-indigo-600' : 'w-2 h-2 rounded-full bg-white/80 hover:bg-white shadow-sm'} transition-all"
-                ></button>
+                <button type="button" id="dot-img-${prod.id}-${idx}" onclick="definirImagemProduto('${prod.id}', ${idx})" aria-label="Ver foto ${idx + 1}" class="${idx === idxImg ? 'w-5 h-2 rounded-full bg-indigo-600' : 'w-2 h-2 rounded-full bg-white/80 hover:bg-white shadow-sm'} transition-all"></button>
               `).join("")}
             </div>
           `
@@ -946,11 +1088,7 @@
               onerror="this.style.display='none'; document.getElementById('svg-wrapper-${prod.id}').style.display='flex';"
               class="w-full h-52 object-cover"
             />
-            <div
-              id="svg-wrapper-${prod.id}"
-              style="display:none"
-              class="w-full h-52 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 flex items-center justify-center"
-            >
+            <div id="svg-wrapper-${prod.id}" style="display:none" class="w-full h-52 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 flex items-center justify-center">
               ${obterIlustracaoSVG(prod.id, corAtual ? corAtual.hex : null, idxImg)}
             </div>
             ${controlesCarrossel}
@@ -968,19 +1106,14 @@
                 <span class="font-semibold text-slate-600">Escolha o tamanho:</span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                ${prod.tamanhos.map((t, idx) => {
+                ${prod.tamanhos.map((nomeTam, idx) => {
                   const ativo = idx === idxTam;
                   const cls = ativo
                     ? "flex-1 py-2 px-2.5 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm"
                     : "flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border transition bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50";
                   return `
-                    <button
-                      type="button"
-                      id="btn-tamanho-${prod.id}-${idx}"
-                      onclick="selecionarTamanhoProduto('${prod.id}', ${idx})"
-                      class="${cls}"
-                    >
-                      ${t.nome}
+                    <button type="button" id="btn-tamanho-${prod.id}-${idx}" onclick="selecionarTamanhoProduto('${prod.id}', ${idx})" class="${cls}">
+                      ${nomeTam}
                     </button>
                   `;
                 }).join("")}
@@ -1013,9 +1146,7 @@
                 <span class="font-semibold text-slate-600">Cor do filamento:</span>
                 <span id="cor-nome-${prod.id}" class="font-bold text-indigo-600">${corAtual.nome}</span>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                ${bolinhasHtml}
-              </div>
+              <div class="flex flex-wrap items-center gap-2">${bolinhasHtml}</div>
             </div>
           `;
         } else if (prod.notaCor) {
@@ -1063,14 +1194,12 @@
             <div class="p-4 flex-1 flex flex-col">
               <div class="flex items-start justify-between gap-2">
                 <h2 class="font-display text-lg font-bold text-slate-800 leading-snug">${prod.nome}</h2>
-                <span id="preco-produto-${prod.id}" class="font-display text-xl font-bold text-indigo-600 whitespace-nowrap">
-                  ${formatarMoeda(precoAtual)}
+                <span class="font-display text-xl font-bold text-indigo-600 whitespace-nowrap">
+                  ${formatarMoeda(prod.preco)}
                 </span>
               </div>
 
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed flex-1">
-                ${prod.descricao}
-              </p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed flex-1">${prod.descricao}</p>
 
               ${seletorTamanhosHtml}
               ${blocoCorHtml}
@@ -1093,7 +1222,7 @@
     }
 
     /* =====================================================================
-       9. LÓGICA DA SACOLA / CARRINHO
+       7. LÓGICA DA SACOLA / CARRINHO
     ===================================================================== */
     function adicionarAoCarrinho(produtoId) {
       const produto = PRODUTOS.find(p => p.id === produtoId);
@@ -1102,9 +1231,10 @@
       const temTamanhos = Array.isArray(produto.tamanhos) && produto.tamanhos.length > 0;
       const temCores = Array.isArray(produto.cores) && produto.cores.length > 0;
 
-      const tamObj = temTamanhos ? produto.tamanhos[tamanhoSelecionadoPorProduto[produtoId] || 0] : null;
+      const tamanhoNome = temTamanhos ? produto.tamanhos[tamanhoSelecionadoPorProduto[produtoId] || 0] : "";
       const corObj = temCores ? produto.cores[corSelecionadaPorProduto[produtoId] || 0] : null;
-      const precoUnitario = tamObj ? tamObj.preco : (produto.preco || 0);
+      const corNome = corObj ? corObj.nome : "";
+      const corHex = corObj ? corObj.hex : "";
 
       let textoPersonalizado = "";
       if (produto.permiteTextoPersonalizado) {
@@ -1118,10 +1248,6 @@
         inputTexto.value = "";
       }
 
-      const tamanhoNome = tamObj ? tamObj.nome : "";
-      const corNome = corObj ? corObj.nome : "";
-      const corHex = corObj ? corObj.hex : "";
-
       const uid = `${produto.id}__${tamanhoNome}__${corNome}__${textoPersonalizado.toLowerCase()}`;
       const existente = carrinho.find(item => item.uid === uid);
 
@@ -1132,7 +1258,7 @@
           uid,
           produtoId: produto.id,
           nome: produto.nome,
-          preco: precoUnitario,
+          preco: produto.preco,
           tamanhoNome,
           corNome,
           corHex,
@@ -1262,7 +1388,7 @@
     }
 
     /* =====================================================================
-       10. GERADOR DE PIX BR CODE (PADRÃO EMVCo / BANCO CENTRAL DO BRASIL)
+       8. GERADOR DE PIX BR CODE + WHATSAPP
     ===================================================================== */
     function normalizarTextoPix(texto, maxLen) {
       return texto
@@ -1275,8 +1401,7 @@
     }
 
     function formatarCampoEMV(id, valor) {
-      const tamanho = String(valor.length).padStart(2, "0");
-      return `${id}${tamanho}${valor}`;
+      return `${id}${String(valor.length).padStart(2, "0")}${valor}`;
     }
 
     function calcularCRC16(payload) {
@@ -1284,11 +1409,7 @@
       for (let i = 0; i < payload.length; i++) {
         crc ^= payload.charCodeAt(i) << 8;
         for (let j = 0; j < 8; j++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
+          crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
         }
       }
       return crc.toString(16).toUpperCase().padStart(4, "0");
@@ -1309,22 +1430,16 @@
       payload += merchantAccountInfo;
       payload += formatarCampoEMV("52", "0000");
       payload += formatarCampoEMV("53", "986");
-      if (valor > 0) {
-        payload += formatarCampoEMV("54", valor.toFixed(2));
-      }
+      if (valor > 0) payload += formatarCampoEMV("54", valor.toFixed(2));
       payload += formatarCampoEMV("58", "BR");
       payload += formatarCampoEMV("59", nomeLimpo);
       payload += formatarCampoEMV("60", cidadeLimpa);
       payload += additionalData;
       payload += "6304";
 
-      const crc = calcularCRC16(payload);
-      return payload + crc;
+      return payload + calcularCRC16(payload);
     }
 
-    /* =====================================================================
-       11. FINALIZAÇÃO DO PEDIDO, QR CODE E WHATSAPP
-    ===================================================================== */
     function finalizarEGerarPix() {
       const nomeVizinho = document.getElementById("input-nome-vizinho").value.trim();
       const enderecoVizinho = document.getElementById("input-endereco-vizinho").value.trim();
@@ -1365,7 +1480,7 @@
           correctLevel: QRCode.CorrectLevel.M
         });
       } catch (e) {
-        qrContainer.innerHTML = `<p class="text-xs text-rose-500">Não foi possível desenhar o QR Code. Use o Pix Copia e Cola abaixo.</p>`;
+        qrContainer.innerHTML = `<p class="text-xs text-rose-500">Use o Pix Copia e Cola abaixo.</p>`;
       }
 
       const linhasItens = carrinho.map(item => {
@@ -1392,9 +1507,7 @@
         `✅ Estou enviando o comprovante do Pix por aqui!`
       ].filter(linha => linha !== null).join("\n");
 
-      const urlWhats = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagemWhats)}`;
-      document.getElementById("btn-enviar-whatsapp").href = urlWhats;
-
+      document.getElementById("btn-enviar-whatsapp").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagemWhats)}`;
       document.getElementById("modal-carrinho").classList.add("hidden");
       document.getElementById("modal-pix").classList.remove("hidden");
     }
@@ -1424,7 +1537,405 @@
     }
 
     /* =====================================================================
-       12. INICIALIZAÇÃO
+       9. ÁREA ADMINISTRATIVA (UPLOAD GITHUB + GRAVAÇÃO NA PLANILHA)
+    ===================================================================== */
+    const STORAGE_ADMIN_KEY = "atelie_eloa_admin_cfg_v1";
+
+    function obterAdminConfig() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(STORAGE_ADMIN_KEY) || "{}");
+        return {
+          pin: salvo.pin || "",
+          scriptUrl: salvo.scriptUrl || CONFIG.appsScriptUrl || "",
+          githubToken: salvo.githubToken || ""
+        };
+      } catch {
+        return { pin: "", scriptUrl: CONFIG.appsScriptUrl || "", githubToken: "" };
+      }
+    }
+
+    function salvarAdminConfigLocal(cfg) {
+      localStorage.setItem(STORAGE_ADMIN_KEY, JSON.stringify(cfg));
+    }
+
+    function abrirModalAdmin() {
+      const cfg = obterAdminConfig();
+      document.getElementById("admin-input-pin").value = cfg.pin;
+      document.getElementById("admin-input-script-url").value = cfg.scriptUrl;
+      document.getElementById("admin-input-github-token").value = cfg.githubToken;
+
+      if (cfg.pin && cfg.scriptUrl) {
+        mostrarTelaPainelAdmin();
+      } else {
+        mostrarTelaLoginAdmin();
+      }
+
+      document.getElementById("modal-admin").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function fecharModalAdmin() {
+      document.getElementById("modal-admin").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function mostrarTelaLoginAdmin() {
+      document.getElementById("admin-tela-login").classList.remove("hidden");
+      document.getElementById("admin-tela-painel").classList.add("hidden");
+      document.getElementById("btn-admin-sair").classList.add("hidden");
+    }
+
+    function mostrarTelaPainelAdmin() {
+      document.getElementById("admin-tela-login").classList.add("hidden");
+      document.getElementById("admin-tela-painel").classList.remove("hidden");
+      document.getElementById("btn-admin-sair").classList.remove("hidden");
+      carregarProdutosAdmin();
+    }
+
+    function entrarModoAdmin() {
+      const pin = document.getElementById("admin-input-pin").value.trim();
+      const scriptUrl = document.getElementById("admin-input-script-url").value.trim();
+      const githubToken = document.getElementById("admin-input-github-token").value.trim();
+
+      if (!pin || !scriptUrl) {
+        mostrarToast("Preencha o PIN e a URL do Apps Script!", "⚠️");
+        return;
+      }
+
+      salvarAdminConfigLocal({ pin, scriptUrl, githubToken });
+      mostrarTelaPainelAdmin();
+    }
+
+    function sairModoAdmin() {
+      localStorage.removeItem(STORAGE_ADMIN_KEY);
+      mostrarTelaLoginAdmin();
+      mostrarToast("Credenciais removidas deste aparelho.", "🔒");
+    }
+
+    function alternarCampoNotaCor() {
+      const val = document.getElementById("admin-prod-cores").value;
+      const wrapper = document.getElementById("admin-wrapper-nota-cor");
+      if (val === "Padrao") {
+        wrapper.classList.add("hidden");
+      } else {
+        wrapper.classList.remove("hidden");
+      }
+    }
+
+    /**
+     * Comprime a foto do celular/PC para JPEG (~100KB, max 1080px)
+     * e envia direto para a pasta fotos/ do GitHub via API REST.
+     */
+    function otimizarImagemParaBase64(arquivo, maxDimensao = 1080, qualidade = 0.82) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let largura = img.width;
+            let altura = img.height;
+            if (largura > maxDimensao || altura > maxDimensao) {
+              if (largura > altura) {
+                altura = Math.round((altura * maxDimensao) / largura);
+                largura = maxDimensao;
+              } else {
+                largura = Math.round((largura * maxDimensao) / altura);
+                altura = maxDimensao;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = largura;
+            canvas.height = altura;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, largura, altura);
+            const dataUrl = canvas.toDataURL("image/jpeg", qualidade);
+            resolve(dataUrl.split(",")[1]); // Retorna apenas o conteúdo Base64 puro
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        leitor.onerror = reject;
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    async function enviarArquivoParaGitHub(caminhoArquivo, base64Conteudo, token) {
+      const urlApi = `https://api.github.com/repos/${CONFIG.githubOwner}/${CONFIG.githubRepo}/contents/${caminhoArquivo}`;
+      const resp = await fetch(urlApi, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Adiciona foto ${caminhoArquivo} via Painel Admin`,
+          content: base64Conteudo,
+          branch: CONFIG.githubBranch
+        })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.message || `Erro HTTP ${resp.status} ao enviar foto`);
+      }
+    }
+
+    async function processarUploadFotosAdmin(event) {
+      const arquivos = Array.from(event.target.files || []);
+      if (arquivos.length === 0) return;
+
+      const cfg = obterAdminConfig();
+      if (!cfg.githubToken) {
+        mostrarToast("Configure o Token do GitHub em 'Trocar Chaves' para subir fotos!", "⚠️");
+        event.target.value = "";
+        return;
+      }
+
+      const statusEl = document.getElementById("admin-upload-status");
+      statusEl.classList.remove("hidden");
+
+      const nomeBase = gerarSlugId(document.getElementById("admin-prod-nome").value || "peca-3d");
+      const inputFotos = document.getElementById("admin-prod-fotos");
+      const fotosAtuais = inputFotos.value
+        .split("|")
+        .map(f => f.trim())
+        .filter(Boolean);
+
+      try {
+        for (let i = 0; i < arquivos.length; i++) {
+          statusEl.textContent = `⏳ Otimizando e enviando foto ${i + 1} de ${arquivos.length}...`;
+          const base64 = await otimizarImagemParaBase64(arquivos[i]);
+          const sufixo = `${Date.now().toString().slice(-5)}-${i + 1}`;
+          const caminhoRelativo = `fotos/${nomeBase}-${sufixo}.jpg`;
+
+          await enviarArquivoParaGitHub(caminhoRelativo, base64, cfg.githubToken);
+          fotosAtuais.push(caminhoRelativo);
+        }
+
+        inputFotos.value = fotosAtuais.join(" | ");
+        renderizarMiniaturasAdmin();
+        statusEl.textContent = `✅ ${arquivos.length} foto(s) salva(s) na pasta fotos/! Agora clique em "Salvar Produto na Planilha".`;
+      } catch (erro) {
+        console.error(erro);
+        statusEl.textContent = `❌ Falha no envio: ${erro.message}`;
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function renderizarMiniaturasAdmin() {
+      const container = document.getElementById("admin-lista-fotos");
+      const caminhos = document.getElementById("admin-prod-fotos").value
+        .split("|")
+        .map(f => f.trim())
+        .filter(Boolean);
+
+      container.innerHTML = caminhos.map((caminho, idx) => `
+        <div class="relative group bg-slate-100 border border-slate-200 rounded-xl p-1.5 flex items-center gap-2 text-xs">
+          <img src="${caminho}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded-lg bg-white" />
+          <span class="max-w-[140px] truncate font-mono text-[11px] text-slate-600">${caminho}</span>
+          <button
+            type="button"
+            onclick="removerFotoAdmin(${idx})"
+            title="Remover foto"
+            class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 hover:bg-rose-600 hover:text-white font-bold flex items-center justify-center transition"
+          >×</button>
+        </div>
+      `).join("");
+    }
+
+    function removerFotoAdmin(index) {
+      const inputFotos = document.getElementById("admin-prod-fotos");
+      const caminhos = inputFotos.value
+        .split("|")
+        .map(f => f.trim())
+        .filter(Boolean);
+      caminhos.splice(index, 1);
+      inputFotos.value = caminhos.join(" | ");
+      renderizarMiniaturasAdmin();
+    }
+
+    function limparFormularioAdmin() {
+      document.getElementById("admin-form-titulo").textContent = "➕ Cadastrar Novo Produto";
+      document.getElementById("btn-admin-cancelar-edicao").classList.add("hidden");
+      document.getElementById("admin-prod-id").value = "";
+      document.getElementById("admin-prod-nome").value = "";
+      document.getElementById("admin-prod-preco").value = "";
+      document.getElementById("admin-prod-ativo").value = "Sim";
+      document.getElementById("admin-prod-categoria").value = "Utilidades";
+      document.getElementById("admin-prod-material").value = "";
+      document.getElementById("admin-prod-tamanhos").value = "";
+      document.getElementById("admin-prod-cores").value = "";
+      document.getElementById("admin-prod-notacor").value = "";
+      document.getElementById("admin-prod-descricao").value = "";
+      document.getElementById("admin-prod-texto").checked = false;
+      document.getElementById("admin-prod-fotos").value = "";
+      document.getElementById("admin-upload-status").classList.add("hidden");
+      alternarCampoNotaCor();
+      renderizarMiniaturasAdmin();
+    }
+
+    function editarProdutoNoAdmin(produtoId) {
+      const prod = TODOS_PRODUTOS_PLANILHA.find(p => p.id === produtoId);
+      if (!prod) return;
+
+      document.getElementById("admin-form-titulo").textContent = `✏️ Editando: ${prod.nome}`;
+      document.getElementById("btn-admin-cancelar-edicao").classList.remove("hidden");
+
+      document.getElementById("admin-prod-id").value = prod.id;
+      document.getElementById("admin-prod-nome").value = prod.nome;
+      document.getElementById("admin-prod-preco").value = prod.preco.toFixed(2).replace(".", ",");
+      document.getElementById("admin-prod-ativo").value = prod.ativo ? "Sim" : "Não";
+      document.getElementById("admin-prod-categoria").value = prod.categoria;
+      document.getElementById("admin-prod-material").value = prod.material || "";
+      document.getElementById("admin-prod-tamanhos").value = Array.isArray(prod.tamanhos) ? prod.tamanhos.join(" | ") : "";
+      document.getElementById("admin-prod-cores").value = prod.cores ? "Padrao" : "";
+      document.getElementById("admin-prod-notacor").value = prod.notaCor || "";
+      document.getElementById("admin-prod-descricao").value = prod.descricao || "";
+      document.getElementById("admin-prod-texto").checked = Boolean(prod.permiteTextoPersonalizado);
+      document.getElementById("admin-prod-fotos").value = Array.isArray(prod.imagens) ? prod.imagens.join(" | ") : "";
+
+      alternarCampoNotaCor();
+      renderizarMiniaturasAdmin();
+      document.getElementById("admin-tela-painel").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function salvarProdutoNaPlanilha() {
+      const cfg = obterAdminConfig();
+      const nome = document.getElementById("admin-prod-nome").value.trim();
+      const precoStr = document.getElementById("admin-prod-preco").value.trim();
+
+      if (!nome || !precoStr) {
+        mostrarToast("Preencha pelo menos o Nome e o Preço!", "⚠️");
+        return;
+      }
+
+      const idExistente = document.getElementById("admin-prod-id").value.trim();
+      const idFinal = idExistente || `${gerarSlugId(nome)}-${String(Date.now()).slice(-3)}`;
+
+      const payloadProduto = {
+        ativo: document.getElementById("admin-prod-ativo").value,
+        nome,
+        categoria: document.getElementById("admin-prod-categoria").value.trim() || "Utilidades",
+        material: document.getElementById("admin-prod-material").value.trim(),
+        preco: precoStr,
+        tamanhos: document.getElementById("admin-prod-tamanhos").value.trim(),
+        cores: document.getElementById("admin-prod-cores").value,
+        nota_cor: document.getElementById("admin-prod-notacor").value.trim(),
+        descricao: document.getElementById("admin-prod-descricao").value.trim(),
+        texto_personalizado: document.getElementById("admin-prod-texto").checked ? "Sim" : "Não",
+        fotos: document.getElementById("admin-prod-fotos").value.trim(),
+        id: idFinal
+      };
+
+      const btnSalvar = document.getElementById("btn-admin-salvar");
+      btnSalvar.disabled = true;
+      btnSalvar.textContent = "⏳ Gravando na planilha...";
+
+      try {
+        const resp = await fetch(cfg.scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            pin: cfg.pin,
+            action: "save",
+            produto: payloadProduto
+          })
+        });
+
+        const resultado = await resp.json();
+        if (!resultado.ok) {
+          throw new Error(resultado.error || "Erro ao gravar na planilha");
+        }
+
+        mostrarToast("Produto salvo direto na Planilha!", "✅");
+        limparFormularioAdmin();
+        await carregarCatalogo(true);
+        renderizarListaProdutosAdmin();
+      } catch (erro) {
+        console.error(erro);
+        mostrarToast(`Erro: ${erro.message}`, "❌");
+      } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.innerHTML = `<span>💾 Salvar Produto na Planilha</span>`;
+      }
+    }
+
+    async function excluirProdutoNaPlanilha(produtoId, nomeProduto) {
+      if (!confirm(`Tem certeza que deseja excluir "${nomeProduto}" da planilha?`)) return;
+
+      const cfg = obterAdminConfig();
+      try {
+        const resp = await fetch(cfg.scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            pin: cfg.pin,
+            action: "delete",
+            id: produtoId
+          })
+        });
+        const resultado = await resp.json();
+        if (!resultado.ok) throw new Error(resultado.error || "Falha ao excluir");
+
+        mostrarToast("Produto removido da planilha.", "🗑️");
+        await carregarCatalogo(true);
+        renderizarListaProdutosAdmin();
+      } catch (erro) {
+        mostrarToast(`Erro: ${erro.message}`, "❌");
+      }
+    }
+
+    async function carregarProdutosAdmin() {
+      await carregarCatalogo(true);
+      renderizarListaProdutosAdmin();
+    }
+
+    function renderizarListaProdutosAdmin() {
+      const lista = document.getElementById("admin-lista-produtos");
+      if (TODOS_PRODUTOS_PLANILHA.length === 0) {
+        lista.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum produto encontrado na planilha.</p>`;
+        return;
+      }
+
+      lista.innerHTML = TODOS_PRODUTOS_PLANILHA.map(prod => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${(prod.imagens && prod.imagens[0]) || ''}" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="font-bold text-sm text-slate-800 truncate">${prod.nome}</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prod.ativo ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                  ${prod.ativo ? 'Ativo' : 'Pausado'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">
+                ${formatarMoeda(prod.preco)} • ${prod.categoria} ${prod.tamanhos ? `• ${prod.tamanhos.join(', ')}` : ''}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              onclick="editarProdutoNoAdmin('${prod.id}')"
+              class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition"
+            >
+              Editar
+            </button>
+            <button
+              onclick="excluirProdutoNaPlanilha('${prod.id}', '${prod.nome.replace(/'/g, "\\'")}')"
+              class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition"
+            >
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* =====================================================================
+       10. INICIALIZAÇÃO
     ===================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
       document.title = `${CONFIG.nomeLoja} • Peças em Impressão 3D`;
@@ -1433,7 +1944,11 @@
       document.getElementById("header-prazo-producao").textContent = CONFIG.prazoProducao;
 
       atualizarIndicadoresCarrinho();
-      carregarCatalogo();
+      carregarCatalogo(false);
+
+      if (window.location.hash === "#admin") {
+        abrirModalAdmin();
+      }
     });
   </script>
 </body>
