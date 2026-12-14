@@ -132,6 +132,7 @@
           <span>Área Administrativa</span>
         </button>
       </div>
+      <p id="footer-versao" class="text-[10px] text-slate-300 font-mono pt-1">v1.4</p>
     </footer>
   </main>
 
@@ -629,6 +630,7 @@
     ===================================================================== */
     const CONFIG = {
       nomeLoja: "Ateliê 3D da Eloá",
+      versao: "v1.4",
 
       // Link CSV publicado da Planilha do Google (leitura rápida para os clientes)
       planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_6pscqxKkzYHL_b5ZXSYKmHIWMqpfpFhrxUg__28X_ECVmdjjdQdmHtWVOXMy3RciKUbyfWhscTGs/pub?gid=0&single=true&output=csv",
@@ -2194,7 +2196,7 @@
       document.getElementById("header-nome-loja").textContent = CONFIG.nomeLoja;
       document.getElementById("footer-nome-loja").textContent = CONFIG.nomeLoja;
       document.getElementById("header-prazo-producao").textContent = CONFIG.prazoProducao;
-
+      document.getElementById("footer-versao").textContent = CONFIG.versao;
       atualizarIndicadoresCarrinho();
       carregarCatalogo(false);
 
