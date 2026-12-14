@@ -216,6 +216,45 @@
           </div>
 
           <div>
+            <label for="input-telefone-vizinho" class="block text-xs font-medium text-slate-600 mb-1">
+              Seu WhatsApp / Telefone <span class="text-slate-400 font-normal">(para avisar quando ficar pronto)</span>
+            </label>
+            <input
+              id="input-telefone-vizinho"
+              type="tel"
+              placeholder="Ex: (11) 99999-9999"
+              class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <!-- Seletor de Forma de Pagamento -->
+          <div>
+            <span class="block text-xs font-medium text-slate-600 mb-1.5">
+              Como prefere pagar? <span class="text-rose-500">*</span>
+            </span>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="btn-pag-pix-agora"
+                onclick="selecionarFormaPagamento('pix_agora')"
+                class="p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition"
+              >
+                <p class="text-xs font-bold text-indigo-800">⚡ Pix Agora</p>
+                <p class="text-[11px] text-indigo-600 mt-0.5 leading-tight">Gera QR Code na hora</p>
+              </button>
+              <button
+                type="button"
+                id="btn-pag-pix-entrega"
+                onclick="selecionarFormaPagamento('pix_entrega')"
+                class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition"
+              >
+                <p class="text-xs font-bold text-slate-700">🤝 Pix na Entrega</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-tight">Paga ao receber a peça</p>
+              </button>
+            </div>
+          </div>
+
+          <div>
             <label for="input-obs-vizinho" class="block text-xs font-medium text-slate-600 mb-1">
               Observação (opcional)
             </label>
@@ -239,10 +278,11 @@
           <span id="carrinho-total" class="font-display text-2xl font-bold text-indigo-700">R$ 0,00</span>
         </div>
         <button
+          id="btn-finalizar-pedido"
           onclick="finalizarEGerarPix()"
           class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
         >
-          <span>Finalizar e Gerar Pix</span>
+          <span id="texto-btn-finalizar">Finalizar e Gerar Pix</span>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
@@ -252,14 +292,14 @@
   </div>
 
   <!-- =====================================================================
-       MODAL DE PAGAMENTO PIX + ENVIO WHATSAPP
+       MODAL DE CONFIRMAÇÃO / PAGAMENTO PIX + ENVIO AUTOMÁTICO
   ===================================================================== -->
   <div id="modal-pix" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between">
+      <div id="modal-pix-header" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between">
         <div>
-          <h2 class="font-display text-xl font-bold">Pagamento via Pix 💚</h2>
-          <p class="text-xs text-emerald-100">Escaneie o QR Code ou copie o código abaixo</p>
+          <h2 id="modal-pix-titulo" class="font-display text-xl font-bold">Pagamento via Pix 💚</h2>
+          <p id="modal-pix-subtitulo" class="text-xs text-emerald-100">Escaneie o QR Code ou copie o código abaixo</p>
         </div>
         <button onclick="fecharModalPix()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -269,38 +309,54 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-center">
+        <!-- Status do envio automático (Planilha + Telegram) -->
+        <div id="status-envio-automatico" class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-2xl border text-left"></div>
+
         <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl py-3 px-4">
-          <p class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Valor exato da encomenda</p>
+          <p id="pix-valor-label" class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Valor exato da encomenda</p>
           <p id="pix-valor-display" class="font-display text-3xl font-bold text-emerald-800 mt-0.5">R$ 0,00</p>
           <p id="pix-txid-display" class="text-[11px] text-emerald-600 mt-1 font-mono"></p>
         </div>
 
-        <div class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-4 inline-block mx-auto">
-          <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center mx-auto"></div>
-        </div>
+        <!-- Bloco exclusivo: Pix Agora (QR Code + Copia e Cola) -->
+        <div id="bloco-pix-qrcode" class="space-y-4">
+          <div class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-4 inline-block mx-auto">
+            <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center mx-auto"></div>
+          </div>
 
-        <div class="text-left">
-          <label for="pix-copia-cola" class="block text-xs font-semibold text-slate-600 mb-1.5">
-            Pix Copia e Cola:
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="pix-copia-cola"
-              type="text"
-              readonly
-              class="flex-1 text-xs font-mono bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none"
-            />
-            <button
-              onclick="copiarCodigoPix()"
-              class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0"
-            >
-              Copiar Código Pix
-            </button>
+          <div class="text-left">
+            <label for="pix-copia-cola" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              Pix Copia e Cola:
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="pix-copia-cola"
+                type="text"
+                readonly
+                class="flex-1 text-xs font-mono bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none"
+              />
+              <button
+                onclick="copiarCodigoPix()"
+                class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0"
+              >
+                Copiar Código Pix
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-800 text-left">
-          <strong>Importante:</strong> Depois de pagar o Pix, clique no botão abaixo para enviar o seu pedido e o comprovante no WhatsApp para entrarmos na fila de impressão!
+        <!-- Bloco exclusivo: Pix na Entrega (Sem QR Code) -->
+        <div id="bloco-pix-entrega" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-left space-y-1.5">
+          <p class="text-sm font-bold text-indigo-900 flex items-center gap-2">
+            <span>🤝</span> Pagamento via Pix no recebimento
+          </p>
+          <p class="text-xs text-indigo-800 leading-relaxed">
+            Não precisa pagar agora! Assim que as peças ficarem prontas, entraremos em contato para combinar a entrega pessoalmente e você faz o Pix na hora.
+          </p>
+        </div>
+
+        <div id="aviso-pos-pedido" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-800 text-left">
+          <strong>Importante:</strong> Depois de pagar o Pix, clique no botão abaixo para enviar o comprovante no WhatsApp!
         </div>
 
         <a
@@ -313,7 +369,7 @@
           <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
             <path d="M12.031 2C6.51 2 2.02 6.49 2.02 12.01c0 1.76.46 3.48 1.33 4.99L2 22l5.14-1.35c1.46.8 3.1 1.22 4.89 1.22h.01c5.52 0 10.01-4.49 10.01-10.01S17.55 2 12.03 2zm5.82 14.23c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
           </svg>
-          <span>Enviar Pedido no WhatsApp</span>
+          <span id="texto-btn-whatsapp">Enviar Pedido no WhatsApp</span>
         </a>
 
         <button
@@ -640,7 +696,7 @@
     let imagemAtivaPorProduto = {};
     let ultimoPayloadPix = "";
     let origemUltimaLeitura = "backup";
-
+    let formaPagamentoSelecionada = "pix_agora";
     /* =====================================================================
        3. LEITOR E CONVERSOR DA PLANILHA (PREÇO ÚNICO POR PRODUTO)
     ===================================================================== */
@@ -1417,9 +1473,31 @@
 
     function abrirModalCarrinho() {
       document.getElementById("erro-formulario").classList.add("hidden");
+      selecionarFormaPagamento(formaPagamentoSelecionada);
       renderizarItensCarrinho();
       document.getElementById("modal-carrinho").classList.remove("hidden");
       document.body.style.overflow = "hidden";
+    }
+
+    function selecionarFormaPagamento(tipo) {
+      formaPagamentoSelecionada = tipo;
+      const btnAgora = document.getElementById("btn-pag-pix-agora");
+      const btnEntrega = document.getElementById("btn-pag-pix-entrega");
+      const textoBtnFinalizar = document.getElementById("texto-btn-finalizar");
+
+      if (tipo === "pix_agora") {
+        btnAgora.className = "p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition";
+        btnAgora.innerHTML = `<p class="text-xs font-bold text-indigo-800">⚡ Pix Agora</p><p class="text-[11px] text-indigo-600 mt-0.5 leading-tight">Gera QR Code na hora</p>`;
+        btnEntrega.className = "p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition";
+        btnEntrega.innerHTML = `<p class="text-xs font-bold text-slate-700">🤝 Pix na Entrega</p><p class="text-[11px] text-slate-500 mt-0.5 leading-tight">Paga ao receber a peça</p>`;
+        if (textoBtnFinalizar) textoBtnFinalizar.textContent = "Finalizar e Gerar Pix";
+      } else {
+        btnEntrega.className = "p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition";
+        btnEntrega.innerHTML = `<p class="text-xs font-bold text-indigo-800">🤝 Pix na Entrega</p><p class="text-[11px] text-indigo-600 mt-0.5 leading-tight">Paga ao receber a peça</p>`;
+        btnAgora.className = "p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition";
+        btnAgora.innerHTML = `<p class="text-xs font-bold text-slate-700">⚡ Pix Agora</p><p class="text-[11px] text-slate-500 mt-0.5 leading-tight">Gera QR Code na hora</p>`;
+        if (textoBtnFinalizar) textoBtnFinalizar.textContent = "Confirmar Encomenda";
+      }
     }
 
     function fecharModalCarrinho() {
@@ -1562,161 +1640,161 @@
       } catch (err) {
         mostrarToast("Selecione e copie o código manualmente.", "ℹ️");
       }
-    }
+    async function enviarPedidoAutomatico(dadosPedido) {
+      const statusBox = document.getElementById("status-envio-automatico");
+      // Usa a URL pública do CONFIG.appsScriptUrl (ou a do admin se estiver testando no mesmo aparelho)
+      const scriptUrl = (CONFIG.appsScriptUrl || "").trim() || obterAdminConfig().scriptUrl;
 
-    function fecharModalPix() {
-      document.getElementById("modal-pix").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
+      if (!scriptUrl) {
+        statusBox.classList.add("hidden");
+        return false;
+      }
 
-    function fazerNovoPedido() {
-      carrinho = [];
-      atualizarIndicadoresCarrinho();
-      fecharModalPix();
-      mostrarToast("Pronto para um novo pedido!", "✨");
-    }
+      statusBox.className = "text-xs font-semibold px-3.5 py-2.5 rounded-2xl border text-left bg-slate-50 border-slate-200 text-slate-600";
+      statusBox.textContent = "⏳ Registrando sua encomenda automaticamente...";
 
-    /* =====================================================================
-       9. ÁREA ADMINISTRATIVA (UPLOAD GITHUB + GRAVAÇÃO NA PLANILHA)
-    ===================================================================== */
-    const STORAGE_ADMIN_KEY = "atelie_eloa_admin_cfg_v1";
-
-    function obterAdminConfig() {
       try {
-        const salvo = JSON.parse(localStorage.getItem(STORAGE_ADMIN_KEY) || "{}");
-        return {
-          pin: salvo.pin || "",
-          scriptUrl: salvo.scriptUrl || CONFIG.appsScriptUrl || "",
-          githubToken: salvo.githubToken || ""
-        };
-      } catch {
-        return { pin: "", scriptUrl: CONFIG.appsScriptUrl || "", githubToken: "" };
+        const resp = await fetch(scriptUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "order",
+            pedido: dadosPedido
+          })
+        });
+        const resultado = await lerRespostaJsonComDiagnostico(resp);
+        if (!resultado.ok) throw new Error(resultado.error || "Falha ao registrar");
+
+        statusBox.className = "text-xs font-semibold px-3.5 py-2.5 rounded-2xl border text-left bg-emerald-50 border-emerald-200 text-emerald-800";
+        statusBox.textContent = "✅ Encomenda enviada automaticamente! Já recebemos seu pedido por aqui.";
+        return true;
+      } catch (err) {
+        console.warn("Envio automático indisponível:", err);
+        statusBox.className = "text-xs font-medium px-3.5 py-2.5 rounded-2xl border text-left bg-amber-50 border-amber-200 text-amber-800";
+        statusBox.textContent = "ℹ️ Clique no botão do WhatsApp abaixo para confirmar o recebimento do seu pedido.";
+        return false;
       }
     }
 
-    function salvarAdminConfigLocal(cfg) {
-      localStorage.setItem(STORAGE_ADMIN_KEY, JSON.stringify(cfg));
-    }
+    async function finalizarEGerarPix() {
+      const nomeVizinho = document.getElementById("input-nome-vizinho").value.trim();
+      const enderecoVizinho = document.getElementById("input-endereco-vizinho").value.trim();
+      const telefoneVizinho = document.getElementById("input-telefone-vizinho").value.trim();
+      const obsVizinho = document.getElementById("input-obs-vizinho").value.trim();
+      const erroEl = document.getElementById("erro-formulario");
 
-    function exibirFeedbackSalvarAdmin(mensagem, tipo = "erro") {
-      const box = document.getElementById("admin-salvar-feedback");
-      box.classList.remove(
-        "hidden",
-        "bg-rose-50", "border-rose-200", "text-rose-800",
-        "bg-emerald-50", "border-emerald-200", "text-emerald-800"
-      );
-
-      if (tipo === "sucesso") {
-        box.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800");
-      } else {
-        box.classList.add("bg-rose-50", "border-rose-200", "text-rose-800");
-      }
-      box.textContent = mensagem;
-    }
-
-    function limparFeedbackSalvarAdmin() {
-      document.getElementById("admin-salvar-feedback").classList.add("hidden");
-    }
-
-    function abrirModalAdmin() {
-      const cfg = obterAdminConfig();
-      document.getElementById("admin-input-pin").value = cfg.pin;
-      document.getElementById("admin-input-script-url").value = cfg.scriptUrl;
-      document.getElementById("admin-input-github-token").value = cfg.githubToken;
-
-      if (cfg.pin && cfg.scriptUrl) {
-        mostrarTelaPainelAdmin();
-      } else {
-        mostrarTelaLoginAdmin();
-      }
-
-      document.getElementById("modal-admin").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-
-    function fecharModalAdmin() {
-      document.getElementById("modal-admin").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
-
-    function mostrarTelaLoginAdmin() {
-      document.getElementById("admin-tela-login").classList.remove("hidden");
-      document.getElementById("admin-tela-painel").classList.add("hidden");
-      document.getElementById("btn-admin-sair").classList.add("hidden");
-    }
-
-    function mostrarTelaPainelAdmin() {
-      document.getElementById("admin-tela-login").classList.add("hidden");
-      document.getElementById("admin-tela-painel").classList.remove("hidden");
-      document.getElementById("btn-admin-sair").classList.remove("hidden");
-      limparFeedbackSalvarAdmin();
-      carregarProdutosAdmin();
-    }
-
-    function entrarModoAdmin() {
-      const pin = document.getElementById("admin-input-pin").value.trim();
-      const scriptUrl = document.getElementById("admin-input-script-url").value.trim();
-      const githubToken = document.getElementById("admin-input-github-token").value.trim();
-
-      if (!pin || !scriptUrl) {
-        mostrarToast("Preencha o PIN e a URL do Apps Script!", "⚠️");
+      if (!nomeVizinho || !enderecoVizinho) {
+        erroEl.classList.remove("hidden");
         return;
       }
+      erroEl.classList.add("hidden");
 
-      if (!scriptUrl.endsWith("/exec")) {
-        mostrarToast("Atenção: a URL do Web App normalmente termina em /exec!", "⚠️");
-      }
+      const total = calcularTotalCarrinho();
+      const sufixo = String(Date.now()).slice(-4);
+      const txid = `${CONFIG.txidPrefixo}${sufixo}`.replace(/[^a-zA-Z0-9]/g, "").substring(0, 25);
+      const pagarNaEntrega = formaPagamentoSelecionada === "pix_entrega";
 
-      salvarAdminConfigLocal({ pin, scriptUrl, githubToken });
-      mostrarTelaPainelAdmin();
-    }
+      const headerEl = document.getElementById("modal-pix-header");
+      const tituloEl = document.getElementById("modal-pix-titulo");
+      const subtituloEl = document.getElementById("modal-pix-subtitulo");
+      const valorLabelEl = document.getElementById("pix-valor-label");
+      const blocoQr = document.getElementById("bloco-pix-qrcode");
+      const blocoEntrega = document.getElementById("bloco-pix-entrega");
+      const avisoPos = document.getElementById("aviso-pos-pedido");
+      const textoBtnWhats = document.getElementById("texto-btn-whatsapp");
 
-    function sairModoAdmin() {
-      localStorage.removeItem(STORAGE_ADMIN_KEY);
-      mostrarTelaLoginAdmin();
-      mostrarToast("Credenciais removidas deste aparelho.", "🔒");
-    }
+      document.getElementById("pix-valor-display").textContent = formatarMoeda(total);
+      document.getElementById("pix-txid-display").textContent = `Pedido #${txid}`;
 
-    function alternarCampoNotaCor() {
-      const val = document.getElementById("admin-prod-cores").value;
-      const wrapper = document.getElementById("admin-wrapper-nota-cor");
-      if (val === "Padrao") {
-        wrapper.classList.add("hidden");
+      if (pagarNaEntrega) {
+        headerEl.className = "bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 py-4 flex items-center justify-between";
+        tituloEl.textContent = "Encomenda Confirmada! 🎉";
+        subtituloEl.textContent = "Pagamento via Pix combinado para o recebimento";
+        valorLabelEl.textContent = "Total a pagar na entrega";
+        blocoQr.classList.add("hidden");
+        blocoEntrega.classList.remove("hidden");
+        avisoPos.classList.add("hidden");
+        textoBtnWhats.textContent = "Enviar / Falar no WhatsApp (Opcional)";
       } else {
-        wrapper.classList.remove("hidden");
-      }
-    }
+        headerEl.className = "bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between";
+        tituloEl.textContent = "Pagamento via Pix 💚";
+        subtituloEl.textContent = "Escaneie o QR Code ou copie o código abaixo";
+        valorLabelEl.textContent = "Valor exato da encomenda";
+        blocoQr.classList.remove("hidden");
+        blocoEntrega.classList.add("hidden");
+        avisoPos.classList.remove("hidden");
+        textoBtnWhats.textContent = "Enviar Comprovante no WhatsApp";
 
-    function otimizarImagemParaBase64(arquivo, maxDimensao = 1080, qualidade = 0.82) {
-      return new Promise((resolve, reject) => {
-        const leitor = new FileReader();
-        leitor.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            let largura = img.width;
-            let altura = img.height;
-            if (largura > maxDimensao || altura > maxDimensao) {
-              if (largura > altura) {
-                altura = Math.round((altura * maxDimensao) / largura);
-                largura = maxDimensao;
-              } else {
-                largura = Math.round((largura * maxDimensao) / altura);
-                altura = maxDimensao;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = largura;
-            canvas.height = altura;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, largura, altura);
-            const dataUrl = canvas.toDataURL("image/jpeg", qualidade);
-            resolve(dataUrl.split(",")[1]);
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        leitor.onerror = reject;
-        leitor.readAsDataURL(arquivo);
+        ultimoPayloadPix = gerarPayloadPix({
+          chave: CONFIG.chavePix,
+          nome: CONFIG.nomeRecebedorPix,
+          cidade: CONFIG.cidadePix,
+          valor: total,
+          txid: txid
+        });
+        document.getElementById("pix-copia-cola").value = ultimoPayloadPix;
+
+        const qrContainer = document.getElementById("qrcode-container");
+        qrContainer.innerHTML = "";
+        try {
+          new QRCode(qrContainer, {
+            text: ultimoPayloadPix,
+            width: 192,
+            height: 192,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (e) {
+          qrContainer.innerHTML = `<p class="text-xs text-rose-500">Use o Pix Copia e Cola abaixo.</p>`;
+        }
+      }
+
+      const linhasItens = carrinho.map(item => {
+        const detalhes = [];
+        if (item.tamanhoNome) detalhes.push(`Tam: ${item.tamanhoNome}`);
+        if (item.corNome) detalhes.push(`Cor: ${item.corNome}`);
+        if (item.textoPersonalizado) detalhes.push(`Texto: "${item.textoPersonalizado}"`);
+        const extra = detalhes.length > 0 ? ` (${detalhes.join(" | ")})` : "";
+        return `• ${item.quantidade}x ${item.nome}${extra} — ${formatarMoeda(item.preco * item.quantidade)}`;
+      }).join("\n");
+
+      const textoPagamento = pagarNaEntrega ? "Pix na Entrega (no recebimento)" : "Pix Agora (QR Code)";
+
+      const mensagemWhats = [
+        `Olá! Fiz uma encomenda no *${CONFIG.nomeLoja}* 🎉`,
+        `🧾 *Pedido:* #${txid}`,
+        `👤 *Nome:* ${nomeVizinho}`,
+        `🏠 *Entrega:* ${enderecoVizinho}`,
+        telefoneVizinho ? `📱 *Telefone:* ${telefoneVizinho}` : null,
+        `💳 *Pagamento:* ${textoPagamento}`,
+        obsVizinho ? `📝 *Obs:* ${obsVizinho}` : null,
+        ``,
+        `📦 *Peças escolhidas:*`,
+        linhasItens,
+        ``,
+        `💰 *Total:* ${formatarMoeda(total)}`,
+        ``,
+        pagarNaEntrega
+          ? `🤝 Combinado pagar via Pix na entrega!`
+          : `✅ Estou enviando o comprovante do Pix por aqui!`
+      ].filter(linha => linha !== null).join("\n");
+
+      document.getElementById("btn-enviar-whatsapp").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagemWhats)}`;
+      document.getElementById("modal-carrinho").classList.add("hidden");
+      document.getElementById("modal-pix").classList.remove("hidden");
+
+      // Dispara o registro automático na planilha + notificação no Telegram em segundo plano
+      enviarPedidoAutomatico({
+        txid,
+        nome: nomeVizinho,
+        endereco: enderecoVizinho,
+        telefone: telefoneVizinho,
+        formaPagamento: textoPagamento,
+        obs: obsVizinho,
+        itens: linhasItens,
+        total: formatarMoeda(total)
       });
     }
 
